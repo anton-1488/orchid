@@ -145,8 +145,8 @@ public class RouterMicrodescriptorImpl implements RouterMicrodescriptor {
 
     @Override
     public String getVersion() {
-        //FIXME: What version?
-        return "3";
+        //TODO: add version returning impl
+        return "";
     }
 
     @Override

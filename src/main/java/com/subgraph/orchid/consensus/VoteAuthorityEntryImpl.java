@@ -18,70 +18,79 @@ public class VoteAuthorityEntryImpl implements VoteAuthorityEntry {
     private String contact;
     private HexDigest voteDigest;
 
+    @Override
     public String getNickname() {
         return nickname;
     }
 
-    void setNickname(String nickname) {
+    public void setNickname(String nickname) {
         this.nickname = nickname;
     }
 
+    @Override
     public HexDigest getIdentity() {
         return identity;
     }
 
-    void setIdentity(HexDigest identity) {
+    public void setIdentity(HexDigest identity) {
         this.identity = identity;
     }
 
+    @Override
     public String getHostname() {
         return hostname;
     }
 
-    void setHostname(String hostname) {
+    public void setHostname(String hostname) {
         this.hostname = hostname;
     }
 
+    @Override
     public InetAddress getAddress() {
         return address;
     }
 
-    void setAddress(InetAddress address) {
+    public void setAddress(InetAddress address) {
         this.address = address;
     }
 
+    @Override
     public int getDirectoryPort() {
         return dirport;
     }
 
-    void setDirectoryPort(int port) {
+    public void setDirectoryPort(int port) {
         this.dirport = port;
     }
 
+    @Override
     public int getRouterPort() {
         return orport;
     }
 
-    void setRouterPort(int port) {
+    public void setRouterPort(int port) {
         this.orport = port;
     }
 
+    @Override
     public String getContact() {
         return contact;
     }
 
-    void setContact(String contact) {
+    public void setContact(String contact) {
         this.contact = contact;
     }
 
+    @Override
     public HexDigest getVoteDigest() {
         return voteDigest;
     }
 
-    void setVoteDigest(HexDigest digest) {
+    public void setVoteDigest(HexDigest digest) {
         this.voteDigest = digest;
     }
 
+    @Override
     public List<DirectorySignature> getSignatures() {
         return signatures;
     }

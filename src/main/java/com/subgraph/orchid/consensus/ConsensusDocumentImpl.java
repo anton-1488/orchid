@@ -50,6 +50,7 @@ public class ConsensusDocumentImpl implements ConsensusDocument {
     private int signatureCount;
     private boolean isFirstCallToVerifySignatures = true;
     private String rawDocumentData;
+
     public ConsensusDocumentImpl() {
     }
 
@@ -384,6 +385,4 @@ public class ConsensusDocumentImpl implements ConsensusDocument {
                 ", signatureCount=" + signatureCount +
                 '}';
     }
-
-    public enum SignatureVerifyStatus {STATUS_UNVERIFIED, STATUS_NEED_CERTS, STATUS_VERIFIED}
 }

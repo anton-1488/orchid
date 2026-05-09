@@ -3,14 +3,18 @@ package com.subgraph.orchid.consensus;
 import com.subgraph.orchid.document.ConsensusDocument;
 import com.subgraph.orchid.exceptions.TorParsingException;
 import com.subgraph.orchid.parsing.*;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ConsensusDocumentParser implements DocumentParser<ConsensusDocument> {
     // dir-spec.txt 3.2
-    // Unlike other formats described above, a SP in these documents must be a
+    // Unlike other formats described above, an SP in these documents must be a
     // single space character (hex 20).
     private final static String ITEM_DELIMITER = " ";
+    private static final Logger log = LoggerFactory.getLogger(ConsensusDocumentParser.class);
 
-    ;
     private final PreambleSectionParser preambleParser;
     private final AuthoritySectionParser authorityParser;
     private final RouterStatusSectionParser routerStatusParser;
@@ -39,6 +43,7 @@ public class ConsensusDocumentParser implements DocumentParser<ConsensusDocument
         fieldParser.startSignedEntity();
     }
 
+    @Override
     public boolean parse(DocumentParsingResultHandler<ConsensusDocument> resultHandler) {
         this.resultHandler = resultHandler;
         try {
@@ -50,54 +55,46 @@ public class ConsensusDocumentParser implements DocumentParser<ConsensusDocument
         }
     }
 
+    @Override
     public DocumentParsingResult<ConsensusDocument> parse() {
-        final BasicDocumentParsingResult<ConsensusDocument> result = new BasicDocumentParsingResult<ConsensusDocument>();
+        BasicDocumentParsingResult<ConsensusDocument> result = new BasicDocumentParsingResult<>();
         parse(result);
         return result;
     }
 
-    private DocumentParsingHandler createParsingHandler() {
+    @Contract(value = " -> new", pure = true)
+    private @NotNull DocumentParsingHandler createParsingHandler() {
         return new DocumentParsingHandler() {
-
+            @Override
             public void endOfDocument() {
                 document.setRawDocumentData(fieldParser.getRawDocument());
                 resultHandler.documentParsed(document);
-                fieldParser.logDebug("Finished parsing status document.");
+                log.debug("Finished parsing status document.");
             }
 
+            @Override
             public void parseKeywordLine() {
                 processKeywordLine();
             }
-
         };
     }
 
     private void processKeywordLine() {
         DocumentSection newSection = null;
         while (currentSection != DocumentSection.NO_SECTION) {
-            switch (currentSection) {
-                case PREAMBLE:
-                    newSection = preambleParser.parseKeywordLine();
-                    break;
-                case AUTHORITY:
-                    newSection = authorityParser.parseKeywordLine();
-                    break;
-                case ROUTER_STATUS:
-                    newSection = routerStatusParser.parseKeywordLine();
-                    break;
-                case FOOTER:
-                    newSection = footerParser.parseKeywordLine();
-                    break;
-                default:
-                    break;
-            }
-            if (newSection == currentSection)
+            newSection = switch (currentSection) {
+                case PREAMBLE -> preambleParser.parseKeywordLine();
+                case AUTHORITY -> authorityParser.parseKeywordLine();
+                case ROUTER_STATUS -> routerStatusParser.parseKeywordLine();
+                case FOOTER -> footerParser.parseKeywordLine();
+                default -> newSection;
+            };
+            if (newSection == currentSection) {
                 return;
-
+            }
             currentSection = newSection;
         }
     }
 
     public enum DocumentSection {NO_SECTION, PREAMBLE, AUTHORITY, ROUTER_STATUS, FOOTER}
-
 }

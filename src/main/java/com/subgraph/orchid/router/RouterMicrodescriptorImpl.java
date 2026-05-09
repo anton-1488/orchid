@@ -3,7 +3,6 @@ package com.subgraph.orchid.router;
 import com.subgraph.orchid.Tor;
 import com.subgraph.orchid.crypto.TorPublicKey;
 import com.subgraph.orchid.data.HexDigest;
-import com.subgraph.orchid.data.InetAddressUtils;
 import com.subgraph.orchid.data.exitpolicy.ExitPorts;
 
 import java.net.InetAddress;
@@ -25,18 +24,6 @@ public class RouterMicrodescriptorImpl implements RouterMicrodescriptor {
     private long lastListed;
     private CacheLocation cacheLocation = CacheLocation.NOT_CACHED;
 
-    public void setAddress(InetAddress address) {
-        this.address = address;
-    }
-
-    public void setRouterPort(int port) {
-        this.routerPort = port;
-    }
-
-    public void setOnionKey(TorPublicKey onionKey) {
-        this.onionKey = onionKey;
-    }
-
     public void setNtorOnionKey(byte[] ntorOnionKey) {
         this.ntorOnionKey = ntorOnionKey;
     }
@@ -56,19 +43,6 @@ public class RouterMicrodescriptorImpl implements RouterMicrodescriptor {
         rejectPorts = ExitPorts.createRejectExitPorts(portlist);
     }
 
-    public void setRawDocumentData(String rawData) {
-        this.rawDocumentData = rawData;
-    }
-
-    public void setDescriptorDigest(HexDigest descriptorDigest) {
-        this.descriptorDigest = descriptorDigest;
-    }
-
-    @Override
-    public void setLastListed(long ts) {
-        this.lastListed = ts;
-    }
-
     @Override
     public boolean isValidDocument() {
         return (descriptorDigest != null) && (onionKey != null);
@@ -79,9 +53,17 @@ public class RouterMicrodescriptorImpl implements RouterMicrodescriptor {
         return rawDocumentData;
     }
 
+    public void setRawDocumentData(String rawData) {
+        this.rawDocumentData = rawData;
+    }
+
     @Override
     public TorPublicKey getOnionKey() {
         return onionKey;
+    }
+
+    public void setOnionKey(TorPublicKey onionKey) {
+        this.onionKey = onionKey;
     }
 
     @Override
@@ -94,9 +76,17 @@ public class RouterMicrodescriptorImpl implements RouterMicrodescriptor {
         return address;
     }
 
+    public void setAddress(InetAddress address) {
+        this.address = address;
+    }
+
     @Override
     public int getRouterPort() {
         return routerPort;
+    }
+
+    public void setRouterPort(int port) {
+        this.routerPort = port;
     }
 
     public Set<String> getFamilyMembers() {
@@ -104,7 +94,7 @@ public class RouterMicrodescriptorImpl implements RouterMicrodescriptor {
     }
 
     @Override
-    public boolean exitPolicyAccepts(InetAddressUtils address, int port) {
+    public boolean exitPolicyAccepts(InetAddress address, int port) {
         return exitPolicyAccepts(port);
     }
 
@@ -124,19 +114,28 @@ public class RouterMicrodescriptorImpl implements RouterMicrodescriptor {
         return descriptorDigest;
     }
 
+    public void setDescriptorDigest(HexDigest descriptorDigest) {
+        this.descriptorDigest = descriptorDigest;
+    }
+
     @Override
     public long getLastListed() {
         return lastListed;
     }
 
     @Override
-    public void setCacheLocation(CacheLocation location) {
-        this.cacheLocation = location;
+    public void setLastListed(long ts) {
+        this.lastListed = ts;
     }
 
     @Override
     public CacheLocation getCacheLocation() {
         return cacheLocation;
+    }
+
+    @Override
+    public void setCacheLocation(CacheLocation location) {
+        this.cacheLocation = location;
     }
 
     @Override

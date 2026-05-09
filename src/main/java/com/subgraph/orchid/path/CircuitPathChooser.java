@@ -15,21 +15,20 @@ import java.util.*;
 
 
 public class CircuitPathChooser {
-    @Contract("_, _ -> new")
-    public static @NotNull CircuitPathChooser create(TorConfig config, Directory directory) {
-        return new CircuitPathChooser(config, directory, new CircuitNodeChooser(config, directory));
-    }
-
     private final Directory directory;
     private final CircuitNodeChooser nodeChooser;
     private EntryGuards entryGuards;
     private boolean useEntryGuards;
-
     private CircuitPathChooser(TorConfig config, Directory directory, CircuitNodeChooser nodeChooser) {
         this.directory = directory;
         this.nodeChooser = nodeChooser;
         this.entryGuards = null;
         this.useEntryGuards = false;
+    }
+
+    @Contract("_, _ -> new")
+    public static @NotNull CircuitPathChooser create(TorConfig config, Directory directory) {
+        return new CircuitPathChooser(config, directory, new CircuitNodeChooser(config, directory));
     }
 
     public void enableEntryGuards(EntryGuards entryGuards) {

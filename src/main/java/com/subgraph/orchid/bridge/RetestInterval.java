@@ -13,22 +13,18 @@ public enum RetestInterval {
     THIRTY_DAYS(daysToMs(30)),
     SIXTY_DAYS(daysToMs(60));
 
-    private static long hoursToMs(long n) {
-        return TimeUnit.MILLISECONDS.convert(n, TimeUnit.HOURS);
-    }
-
-    private static long daysToMs(long n) {
-        return TimeUnit.MILLISECONDS.convert(n, TimeUnit.DAYS);
-    }
-
     private final long time;
 
     RetestInterval(long time) {
         this.time = time;
     }
 
-    public long getTime() {
-        return time;
+    private static long hoursToMs(long n) {
+        return TimeUnit.MILLISECONDS.convert(n, TimeUnit.HOURS);
+    }
+
+    private static long daysToMs(long n) {
+        return TimeUnit.MILLISECONDS.convert(n, TimeUnit.DAYS);
     }
 
     /**
@@ -48,5 +44,9 @@ public enum RetestInterval {
         } else {
             return THIRTY_SIX_HOURS;
         }
+    }
+
+    public long getTime() {
+        return time;
     }
 }

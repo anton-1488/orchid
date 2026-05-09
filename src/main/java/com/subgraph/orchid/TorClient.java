@@ -37,11 +37,9 @@ public class TorClient {
     private final CircuitManager circuitManager;
     private final SocksPortListener socksListener;
     private final DirectoryDownloaderImpl directoryDownloader;
-
+    private final CountDownLatch readyLatch;
     private boolean isStarted = false;
     private boolean isStopped = false;
-
-    private final CountDownLatch readyLatch;
 
     public TorClient() {
         this(null);
@@ -57,6 +55,11 @@ public class TorClient {
         circuitManager = Tor.createCircuitManager(config, directoryDownloader, directory, connectionCache, initializationTracker);
         socksListener = Tor.createSocksPortListener(config, circuitManager);
         readyLatch = new CountDownLatch(1);
+    }
+
+    @Contract(value = " -> new", pure = true)
+    private static @NotNull TorInitializationListener createInitalizationListner() {
+        return (status) -> System.out.printf("\r>>> Init Tor[ %s ]", status.getPercent());
     }
 
     public TorConfig getConfig() {
@@ -155,11 +158,6 @@ public class TorClient {
     private @NotNull TorInitializationListener createReadyFlagInitializationListener() {
         return (status) -> {
         };
-    }
-
-    @Contract(value = " -> new", pure = true)
-    private static @NotNull TorInitializationListener createInitalizationListner() {
-        return (status) -> System.out.printf("\r>>> Init Tor[ %s ]", status.getPercent());
     }
 
     private void verifyUnlimitedStrengthPolicyInstalled() {

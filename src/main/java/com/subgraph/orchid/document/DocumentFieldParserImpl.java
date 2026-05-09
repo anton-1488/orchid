@@ -5,6 +5,7 @@ import com.subgraph.orchid.crypto.TorNTorKeyAgreement;
 import com.subgraph.orchid.crypto.TorPublicKey;
 import com.subgraph.orchid.crypto.TorSignature;
 import com.subgraph.orchid.data.HexDigest;
+import com.subgraph.orchid.data.InetAddressUtils;
 import com.subgraph.orchid.exceptions.TorParsingException;
 import com.subgraph.orchid.parsing.DocumentFieldParser;
 import com.subgraph.orchid.parsing.DocumentObject;
@@ -177,8 +178,8 @@ public class DocumentFieldParserImpl implements DocumentFieldParser {
     }
 
     @Override
-    public InetAddress parseAddress() throws UnknownHostException {
-        return InetAddress.getByName(getItem());
+    public InetAddress parseAddress() {
+        return InetAddressUtils.createAddressFromString(getItem());
     }
 
     @Override

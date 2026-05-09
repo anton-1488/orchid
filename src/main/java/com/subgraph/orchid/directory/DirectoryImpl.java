@@ -53,6 +53,7 @@ public class DirectoryImpl implements Directory {
     private ConsensusDocument consensusWaitingForCertificates;
     private boolean haveMinimumRouterInfo;
     private boolean needRecalculateMinimumRouterInfo;
+    private long last = 0;
 
     public DirectoryImpl(TorConfig config, DirectoryStore customDirectoryStore) {
         store = (customDirectoryStore == null) ? (new DirectoryStoreImpl(config)) : (customDirectoryStore);
@@ -151,8 +152,6 @@ public class DirectoryImpl implements Directory {
         basicDescriptorCache.shutdown();
         microdescriptorCache.shutdown();
     }
-
-    private long last = 0;
 
     private void logElapsed() {
         long now = System.currentTimeMillis();

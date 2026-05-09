@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class RouterStatusImpl implements RouterStatus {
+    private final Set<String> flags = new HashSet<>();
     private String nickname;
     private HexDigest identity;
     private HexDigest digest;
@@ -18,60 +19,18 @@ public class RouterStatusImpl implements RouterStatus {
     private InetAddress address;
     private int routerPort;
     private int directoryPort;
-    private final Set<String> flags = new HashSet<>();
     private String version;
     private int bandwidthEstimate;
     private int bandwidthMeasured;
     private boolean hasBandwidth;
     private ExitPorts exitPorts;
 
-    public void setNickname(String nickname) {
-        this.nickname = nickname;
-    }
-
-    public void setIdentity(HexDigest identity) {
-        this.identity = identity;
-    }
-
     public void setDigest(HexDigest digest) {
         this.digest = digest;
     }
 
-    public void setMicrodescriptorDigest(HexDigest digest) {
-        this.microdescriptorDigest = digest;
-    }
-
-    public void setPublicationTime(Instant timestamp) {
-        this.publicationTime = timestamp;
-    }
-
-    public void setAddress(InetAddress address) {
-        this.address = address;
-    }
-
-    public void setRouterPort(int port) {
-        this.routerPort = port;
-    }
-
-    public void setDirectoryPort(int port) {
-        this.directoryPort = port;
-    }
-
     public void addFlag(String flag) {
         this.flags.add(flag);
-    }
-
-    public void setVersion(String version) {
-        this.version = version;
-    }
-
-    public void setEstimatedBandwidth(int bandwidth) {
-        this.bandwidthEstimate = bandwidth;
-        hasBandwidth = true;
-    }
-
-    public void setMeasuredBandwidth(int bandwidth) {
-        this.bandwidthMeasured = bandwidth;
     }
 
     public void setAcceptedPorts(String portList) {
@@ -87,9 +46,17 @@ public class RouterStatusImpl implements RouterStatus {
         return nickname;
     }
 
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
     @Override
     public HexDigest getIdentity() {
         return identity;
+    }
+
+    public void setIdentity(HexDigest identity) {
+        this.identity = identity;
     }
 
     @Override
@@ -102,9 +69,17 @@ public class RouterStatusImpl implements RouterStatus {
         return microdescriptorDigest;
     }
 
+    public void setMicrodescriptorDigest(HexDigest digest) {
+        this.microdescriptorDigest = digest;
+    }
+
     @Override
     public Instant getPublicationTime() {
         return publicationTime;
+    }
+
+    public void setPublicationTime(Instant timestamp) {
+        this.publicationTime = timestamp;
     }
 
     @Override
@@ -112,9 +87,17 @@ public class RouterStatusImpl implements RouterStatus {
         return address;
     }
 
+    public void setAddress(InetAddress address) {
+        this.address = address;
+    }
+
     @Override
     public int getRouterPort() {
         return routerPort;
+    }
+
+    public void setRouterPort(int port) {
+        this.routerPort = port;
     }
 
     @Override
@@ -127,6 +110,10 @@ public class RouterStatusImpl implements RouterStatus {
         return directoryPort;
     }
 
+    public void setDirectoryPort(int port) {
+        this.directoryPort = port;
+    }
+
     @Override
     public boolean hasFlag(String flag) {
         return flags.contains(flag);
@@ -135,6 +122,10 @@ public class RouterStatusImpl implements RouterStatus {
     @Override
     public String getVersion() {
         return version;
+    }
+
+    public void setVersion(String version) {
+        this.version = version;
     }
 
     @Override
@@ -147,9 +138,18 @@ public class RouterStatusImpl implements RouterStatus {
         return bandwidthEstimate;
     }
 
+    public void setEstimatedBandwidth(int bandwidth) {
+        this.bandwidthEstimate = bandwidth;
+        hasBandwidth = true;
+    }
+
     @Override
     public int getMeasuredBandwidth() {
         return bandwidthMeasured;
+    }
+
+    public void setMeasuredBandwidth(int bandwidth) {
+        this.bandwidthMeasured = bandwidth;
     }
 
     @Override

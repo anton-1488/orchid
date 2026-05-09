@@ -39,21 +39,18 @@ public class TorInputStream extends InputStream {
      * Total number of data bytes received in RELAY_DATA cells on this stream
      */
     private final AtomicLong bytesReceived = new AtomicLong();
-
-    /**
-     * Bytes of data from the RELAY_DATA cell currently being consumed
-     */
-    private ByteBuffer currentBuffer;
-
     /**
      * Set when a RELAY_END cell is received
      */
     private final AtomicBoolean isEOF = new AtomicBoolean();
-
     /**
      * Set when close() is called on this stream
      */
     private final AtomicBoolean isClosed = new AtomicBoolean();
+    /**
+     * Bytes of data from the RELAY_DATA cell currently being consumed
+     */
+    private ByteBuffer currentBuffer;
 
     public TorInputStream(Stream stream) {
         this.stream = stream;

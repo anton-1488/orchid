@@ -40,13 +40,13 @@ public class BridgeRouterImpl implements BridgeRouter {
     }
 
     @Override
-    public void setDescriptor(RouterDescriptor descriptor) {
-        this.descriptor = descriptor;
+    public RouterDescriptor getDescriptor() {
+        return descriptor;
     }
 
     @Override
-    public RouterDescriptor getDescriptor() {
-        return descriptor;
+    public void setDescriptor(RouterDescriptor descriptor) {
+        this.descriptor = descriptor;
     }
 
     @Override

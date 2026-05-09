@@ -23,6 +23,22 @@ import java.util.List;
  *
  */
 public abstract class CircuitImpl implements Circuit {
+    protected final List<Router> prechosenPath;
+    private final CircuitManagerImpl circuitManager;
+    private final List<CircuitNode> nodeList;
+    private final CircuitStatus status;
+    private CircuitIO io;
+
+    protected CircuitImpl(CircuitManagerImpl circuitManager) {
+        this(circuitManager, null);
+    }
+    protected CircuitImpl(CircuitManagerImpl circuitManager, List<Router> prechosenPath) {
+        nodeList = new ArrayList<>();
+        this.circuitManager = circuitManager;
+        this.prechosenPath = prechosenPath;
+        status = new CircuitStatus();
+    }
+
     @Contract("_, _ -> new")
     public static @NotNull ExitCircuit createExitCircuit(CircuitManagerImpl circuitManager, Router exitRouter) {
         return new ExitCircuitImpl(circuitManager, exitRouter);
@@ -46,24 +62,6 @@ public abstract class CircuitImpl implements Circuit {
     @Contract("_, _ -> new")
     public static @NotNull InternalCircuit createInternalCircuitTo(CircuitManagerImpl circuitManager, List<Router> prechosenPath) {
         return new InternalCircuitImpl(circuitManager, prechosenPath);
-    }
-
-    private final CircuitManagerImpl circuitManager;
-    protected final List<Router> prechosenPath;
-    private final List<CircuitNode> nodeList;
-    private final CircuitStatus status;
-
-    private CircuitIO io;
-
-    protected CircuitImpl(CircuitManagerImpl circuitManager) {
-        this(circuitManager, null);
-    }
-
-    protected CircuitImpl(CircuitManagerImpl circuitManager, List<Router> prechosenPath) {
-        nodeList = new ArrayList<>();
-        this.circuitManager = circuitManager;
-        this.prechosenPath = prechosenPath;
-        status = new CircuitStatus();
     }
 
     List<Router> choosePath(CircuitPathChooser pathChooser) throws InterruptedException, PathSelectionFailedException {

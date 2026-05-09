@@ -27,13 +27,12 @@ import java.util.concurrent.ExecutorService;
 
 public class DirectoryDownloaderImpl implements DirectoryDownloader {
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(DirectoryDownloaderImpl.class);
+    private static final ExecutorService loadExecutor = Globals.VIRTUAL_EXECUTOR;
     private final TorConfig config;
     private final TorInitializationTracker initializationTracker;
-
     private CircuitManager circuitManager;
     private boolean isStarted;
     private boolean isStopped;
-    private static final ExecutorService loadExecutor = Globals.VIRTUAL_EXECUTOR;
     private DirectoryDownloadTask downloadTask;
 
     public DirectoryDownloaderImpl(TorConfig config, TorInitializationTracker initializationTracker) {

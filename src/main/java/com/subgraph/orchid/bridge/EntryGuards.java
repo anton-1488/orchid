@@ -22,10 +22,9 @@ import java.util.concurrent.ExecutorService;
 
 public class EntryGuards {
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(EntryGuards.class);
-    private final ExecutorService executor = Globals.VIRTUAL_EXECUTOR;
     private final static int MIN_USABLE_GUARDS = 2;
     private final static int NUM_ENTRY_GUARDS = 3;
-
+    private final ExecutorService executor = Globals.VIRTUAL_EXECUTOR;
     private final TorConfig config;
     private final CircuitNodeChooser nodeChooser;
     private final ConnectionCache connectionCache;

@@ -29,11 +29,6 @@ import java.util.concurrent.*;
 public class CircuitManagerImpl implements CircuitManager {
     private final static int OPEN_DIRECTORY_STREAM_RETRY_COUNT = 5;
     private final static int OPEN_DIRECTORY_STREAM_TIMEOUT = 10 * 1000;
-
-    public interface CircuitFilter {
-        boolean filter(Circuit circuit);
-    }
-
     private final Directory directory;
     private final ConnectionCache connectionCache;
     private final Set<CircuitImpl> activeCircuits = new CopyOnWriteArraySet<>();
@@ -44,11 +39,9 @@ public class CircuitManagerImpl implements CircuitManager {
     private final TorInitializationTracker initializationTracker;
     private final CircuitPathChooser pathChooser;
     private final HiddenServiceManager hiddenServiceManager;
-
     private volatile boolean isBuilding = false;
     private int requestedInternalCircuitCount = 0;
     private int pendingInternalCircuitCount = 0;
-
     public CircuitManagerImpl(TorConfig config, DirectoryDownloaderImpl directoryDownloader, Directory directory, ConnectionCache connectionCache, TorInitializationTracker initializationTracker) {
         this.directory = directory;
         this.connectionCache = connectionCache;
@@ -224,36 +217,6 @@ public class CircuitManagerImpl implements CircuitManager {
         throw new OpenFailedException("Could not create circuit for directory stream");
     }
 
-    private static class DirectoryCircuitResult implements CircuitBuildHandler {
-        private boolean isFailed;
-
-        @Override
-        public void connectionCompleted(Connection connection) {
-        }
-
-        @Override
-        public void nodeAdded(CircuitNode node) {
-        }
-
-        @Override
-        public void circuitBuildCompleted(Circuit circuit) {
-        }
-
-        @Override
-        public void connectionFailed(String reason) {
-            isFailed = true;
-        }
-
-        @Override
-        public void circuitBuildFailed(String reason) {
-            isFailed = true;
-        }
-
-        boolean isSuccessful() {
-            return !isFailed;
-        }
-    }
-
     @Override
     public synchronized InternalCircuit getCleanInternalCircuit() throws InterruptedException {
         try {
@@ -329,5 +292,39 @@ public class CircuitManagerImpl implements CircuitManager {
         CircuitBuildTask task = new CircuitBuildTask(req, connectionCache, isNtorEnabled(), (trackInitialization) ? (initializationTracker) : (null));
         task.run();
         return result.isSuccessful();
+    }
+
+    public interface CircuitFilter {
+        boolean filter(Circuit circuit);
+    }
+
+    private static class DirectoryCircuitResult implements CircuitBuildHandler {
+        private boolean isFailed;
+
+        @Override
+        public void connectionCompleted(Connection connection) {
+        }
+
+        @Override
+        public void nodeAdded(CircuitNode node) {
+        }
+
+        @Override
+        public void circuitBuildCompleted(Circuit circuit) {
+        }
+
+        @Override
+        public void connectionFailed(String reason) {
+            isFailed = true;
+        }
+
+        @Override
+        public void circuitBuildFailed(String reason) {
+            isFailed = true;
+        }
+
+        boolean isSuccessful() {
+            return !isFailed;
+        }
     }
 }

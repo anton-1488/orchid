@@ -21,9 +21,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ConsensusDocumentImpl implements ConsensusDocument {
     private static final Logger log = LoggerFactory.getLogger(ConsensusDocumentImpl.class);
-
-    public enum SignatureVerifyStatus {STATUS_UNVERIFIED, STATUS_NEED_CERTS, STATUS_VERIFIED}
-
     private final static String BW_WEIGHT_SCALE_PARAM = "bwweightscale";
     private final static int BW_WEIGHT_SCALE_DEFAULT = 10000;
     private final static int BW_WEIGHT_SCALE_MIN = 1;
@@ -33,10 +30,14 @@ public class ConsensusDocumentImpl implements ConsensusDocument {
     private final static int CIRCWINDOW_MIN = 100;
     private final static int CIRCWINDOW_MAX = 1000;
     private final static String USE_NTOR_HANDSHAKE_PARAM = "UseNTorHandshake";
-
     private final Set<RequiredCertificate> requiredCertificates = new HashSet<>();
-
-
+    private final Set<String> clientVersions = new HashSet<>();
+    private final Set<String> serverVersions = new HashSet<>();
+    private final Set<String> knownFlags = new HashSet<>();
+    private final Map<HexDigest, VoteAuthorityEntry> voteAuthorityEntries = new ConcurrentHashMap<>();
+    private final List<RouterStatus> routerStatusEntries = new ArrayList<>();
+    private final Map<String, Integer> bandwidthWeights = new ConcurrentHashMap<>();
+    private final Map<String, Integer> parameters = new ConcurrentHashMap<>();
     private int consensusMethod;
     private ConsensusFlavor flavor;
     private Instant validAfter;
@@ -44,28 +45,16 @@ public class ConsensusDocumentImpl implements ConsensusDocument {
     private Instant validUntil;
     private int distDelaySeconds;
     private int voteDelaySeconds;
-    private final Set<String> clientVersions = new HashSet<>();
-    private final Set<String> serverVersions = new HashSet<>();
-    private final Set<String> knownFlags = new HashSet<>();
     private HexDigest signingHash;
     private HexDigest signingHash256;
-    private final Map<HexDigest, VoteAuthorityEntry> voteAuthorityEntries = new ConcurrentHashMap<>();
-    private final List<RouterStatus> routerStatusEntries = new ArrayList<>();
-    private final Map<String, Integer> bandwidthWeights = new ConcurrentHashMap<>();
-    private final Map<String, Integer> parameters = new ConcurrentHashMap<>();
     private int signatureCount;
     private boolean isFirstCallToVerifySignatures = true;
     private String rawDocumentData;
-
     public ConsensusDocumentImpl() {
     }
 
     public void setConsensusFlavor(ConsensusFlavor flavor) {
         this.flavor = flavor;
-    }
-
-    public void setConsensusMethod(int method) {
-        consensusMethod = method;
     }
 
     public void setValidAfter(Instant ts) {
@@ -123,18 +112,6 @@ public class ConsensusDocumentImpl implements ConsensusDocument {
         signatures.add(signature);
     }
 
-    public void setSigningHash(HexDigest hash) {
-        signingHash = hash;
-    }
-
-    public void setSigningHash256(HexDigest hash) {
-        signingHash256 = hash;
-    }
-
-    public void setRawDocumentData(String rawData) {
-        rawDocumentData = rawData;
-    }
-
     public void addKnownFlag(String flag) {
         knownFlags.add(flag);
     }
@@ -170,6 +147,10 @@ public class ConsensusDocumentImpl implements ConsensusDocument {
     @Override
     public int getConsensusMethod() {
         return consensusMethod;
+    }
+
+    public void setConsensusMethod(int method) {
+        consensusMethod = method;
     }
 
     @Override
@@ -216,6 +197,10 @@ public class ConsensusDocumentImpl implements ConsensusDocument {
         return rawDocumentData;
     }
 
+    public void setRawDocumentData(String rawData) {
+        rawDocumentData = rawData;
+    }
+
     @Override
     public ByteBuffer getRawDocumentBytes() {
         if (getRawDocumentData() == null) {
@@ -235,9 +220,17 @@ public class ConsensusDocumentImpl implements ConsensusDocument {
         return signingHash;
     }
 
+    public void setSigningHash(HexDigest hash) {
+        signingHash = hash;
+    }
+
     @Override
     public HexDigest getSigningHash256() {
         return signingHash256;
+    }
+
+    public void setSigningHash256(HexDigest hash) {
+        signingHash256 = hash;
     }
 
     @Override
@@ -391,4 +384,6 @@ public class ConsensusDocumentImpl implements ConsensusDocument {
                 ", signatureCount=" + signatureCount +
                 '}';
     }
+
+    public enum SignatureVerifyStatus {STATUS_UNVERIFIED, STATUS_NEED_CERTS, STATUS_VERIFIED}
 }

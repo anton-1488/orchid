@@ -14,21 +14,17 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class StreamExitRequest implements ExitTarget {
 
-    private enum CompletionStatus {NOT_COMPLETED, SUCCESS, TIMEOUT, STREAM_OPEN_FAILURE, EXIT_FAILURE, INTERRUPTED}
-
     private final boolean isAddress;
     private final InetAddress address;
     private final String hostname;
     private final int port;
-    private volatile CompletableFuture<Stream> future = new CompletableFuture<>();
-
-    private CompletionStatus completionStatus;
-    private Stream stream;
     private final AtomicInteger streamOpenFailReason = new AtomicInteger();
     private final AtomicBoolean isReserved = new AtomicBoolean();
     private final AtomicInteger retryCount = new AtomicInteger();
     private final AtomicLong specificTimeout = new AtomicLong();
-
+    private volatile CompletableFuture<Stream> future = new CompletableFuture<>();
+    private CompletionStatus completionStatus;
+    private Stream stream;
     public StreamExitRequest(InetAddress address, int port) {
         this(true, "", address, port);
     }
@@ -65,10 +61,6 @@ public class StreamExitRequest implements ExitTarget {
         return port;
     }
 
-    public void setStreamTimeout(long timeout) {
-        specificTimeout.set(timeout);
-    }
-
     public synchronized long getStreamTimeout() {
         if (specificTimeout.get() > 0) {
             return specificTimeout.get();
@@ -77,6 +69,10 @@ public class StreamExitRequest implements ExitTarget {
         } else {
             return 15 * 1000;
         }
+    }
+
+    public void setStreamTimeout(long timeout) {
+        specificTimeout.set(timeout);
     }
 
     public void setCompletedTimeout() {
@@ -156,4 +152,6 @@ public class StreamExitRequest implements ExitTarget {
             return hostname + ":" + port;
         }
     }
+
+    private enum CompletionStatus {NOT_COMPLETED, SUCCESS, TIMEOUT, STREAM_OPEN_FAILURE, EXIT_FAILURE, INTERRUPTED}
 }

@@ -1,6 +1,5 @@
 ### Обработать пакеты:
-
-com.subgraph.orhid.hiddenservice
+(пусто)
 
 # Сделать сейчас:
-com.subgraph.orhid.router
+com.subgraph.orhid.hiddenservice

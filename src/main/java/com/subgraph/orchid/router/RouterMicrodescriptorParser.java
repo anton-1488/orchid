@@ -112,8 +112,8 @@ public class RouterMicrodescriptorParser implements DocumentParser<RouterMicrode
         if (currentDescriptor == null) {
             return;
         }
-        String ruleType = fieldParser.parseString();
 
+        String ruleType = fieldParser.parseString();
         if ("accept".equals(ruleType)) {
             currentDescriptor.addAcceptPorts(fieldParser.parseString());
         } else if ("reject".equals(ruleType)) {

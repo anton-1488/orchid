@@ -20,40 +20,8 @@ public class KeyCertificateImpl implements KeyCertificate {
 
     private boolean hasValidSignature = false;
 
-    public void setDirectoryPort(int port) {
-        this.directoryPort = port;
-    }
-
-    public void setDirectoryAddress(InetAddress address) {
-        this.directoryAddress = address;
-    }
-
-    public void setAuthorityFingerprint(HexDigest fingerprint) {
-        this.fingerprint = fingerprint;
-    }
-
-    public void setAuthorityIdentityKey(TorPublicKey key) {
-        this.identityKey = key;
-    }
-
-    public void setAuthoritySigningKey(TorPublicKey key) {
-        this.signingKey = key;
-    }
-
-    public void setKeyPublishedTime(Instant time) {
-        this.keyPublished = time;
-    }
-
-    public void setKeyExpiryTime(Instant time) {
-        this.keyExpires = time;
-    }
-
     public void setValidSignature() {
         hasValidSignature = true;
-    }
-
-    public void setRawDocumentData(String rawData) {
-        rawDocumentData = rawData;
     }
 
     @Override
@@ -66,9 +34,17 @@ public class KeyCertificateImpl implements KeyCertificate {
         return directoryAddress;
     }
 
+    public void setDirectoryAddress(InetAddress address) {
+        this.directoryAddress = address;
+    }
+
     @Override
     public int getDirectoryPort() {
         return directoryPort;
+    }
+
+    public void setDirectoryPort(int port) {
+        this.directoryPort = port;
     }
 
     @Override
@@ -76,9 +52,17 @@ public class KeyCertificateImpl implements KeyCertificate {
         return fingerprint;
     }
 
+    public void setAuthorityFingerprint(HexDigest fingerprint) {
+        this.fingerprint = fingerprint;
+    }
+
     @Override
     public TorPublicKey getAuthorityIdentityKey() {
         return identityKey;
+    }
+
+    public void setAuthorityIdentityKey(TorPublicKey key) {
+        this.identityKey = key;
     }
 
     @Override
@@ -86,14 +70,26 @@ public class KeyCertificateImpl implements KeyCertificate {
         return signingKey;
     }
 
+    public void setAuthoritySigningKey(TorPublicKey key) {
+        this.signingKey = key;
+    }
+
     @Override
     public Instant getKeyPublishedTime() {
         return keyPublished;
     }
 
+    public void setKeyPublishedTime(Instant time) {
+        this.keyPublished = time;
+    }
+
     @Override
     public Instant getKeyExpiryTime() {
         return keyExpires;
+    }
+
+    public void setKeyExpiryTime(Instant time) {
+        this.keyExpires = time;
     }
 
     @Override
@@ -104,6 +100,10 @@ public class KeyCertificateImpl implements KeyCertificate {
     @Override
     public String getRawDocumentData() {
         return rawDocumentData;
+    }
+
+    public void setRawDocumentData(String rawData) {
+        rawDocumentData = rawData;
     }
 
     @Override

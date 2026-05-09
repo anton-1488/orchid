@@ -18,10 +18,9 @@ public class ConnectionCacheImpl implements ConnectionCache {
     private final Map<Router, CompletableFuture<ConnectionImpl>> pendingConnections = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduledExecutor = Executors.newSingleThreadScheduledExecutor();
     private final ExecutorService virtualExecutor = Executors.newVirtualThreadPerTaskExecutor();
-
-    private volatile boolean isClosed;
     private final TorConfig torConfig;
     private final TorInitializationTracker initializationTracker;
+    private volatile boolean isClosed;
 
     public ConnectionCacheImpl(TorConfig config, TorInitializationTracker tracker) {
         this.torConfig = config;

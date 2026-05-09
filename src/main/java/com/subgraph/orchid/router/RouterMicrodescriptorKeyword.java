@@ -22,14 +22,6 @@ public enum RouterMicrodescriptorKeyword {
         this.argumentCount = argumentCount;
     }
 
-    public String getKeyword() {
-        return keyword;
-    }
-
-    public int getArgumentCount() {
-        return argumentCount;
-    }
-
     public static RouterMicrodescriptorKeyword findKeyword(String keyword) {
         for (RouterMicrodescriptorKeyword k : values()) {
             if (k.getKeyword().equals(keyword)) {
@@ -37,5 +29,13 @@ public enum RouterMicrodescriptorKeyword {
             }
         }
         return UNKNOWN_KEYWORD;
+    }
+
+    public String getKeyword() {
+        return keyword;
+    }
+
+    public int getArgumentCount() {
+        return argumentCount;
     }
 }

@@ -6,6 +6,20 @@ import java.nio.ByteBuffer;
 import java.util.List;
 
 public interface DirectoryStore {
+    ByteBuffer loadCacheFile(CacheFile cacheFile);
+
+    void writeData(CacheFile cacheFile, ByteBuffer data);
+
+    void writeDocument(CacheFile cacheFile, Document document);
+
+    void writeDocumentList(CacheFile cacheFile, List<? extends Document> documents);
+
+    void appendDocumentList(CacheFile cacheFile, List<? extends Document> documents);
+
+    void removeCacheFile(CacheFile cacheFile);
+
+    void removeAllCacheFiles();
+
     enum CacheFile {
         CERTIFICATES("certificates"),
         CONSENSUS("consensus"),
@@ -26,18 +40,4 @@ public interface DirectoryStore {
             return filename;
         }
     }
-
-    ByteBuffer loadCacheFile(CacheFile cacheFile);
-
-    void writeData(CacheFile cacheFile, ByteBuffer data);
-
-    void writeDocument(CacheFile cacheFile, Document document);
-
-    void writeDocumentList(CacheFile cacheFile, List<? extends Document> documents);
-
-    void appendDocumentList(CacheFile cacheFile, List<? extends Document> documents);
-
-    void removeCacheFile(CacheFile cacheFile);
-
-    void removeAllCacheFiles();
 }

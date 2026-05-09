@@ -5,11 +5,11 @@ import com.subgraph.orchid.router.Router;
 import com.subgraph.orchid.router.RouterDescriptor;
 
 public interface BridgeRouter extends Router {
-    void setIdentity(HexDigest identity);
-
     HexDigest getIdentity();
 
-    void setDescriptor(RouterDescriptor descriptor);
+    void setIdentity(HexDigest identity);
 
     RouterDescriptor getDescriptor();
+
+    void setDescriptor(RouterDescriptor descriptor);
 }

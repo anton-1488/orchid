@@ -16,13 +16,8 @@ import java.util.Objects;
 
 public class CircuitNodeChooser {
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(CircuitNodeChooser.class);
-
-    public enum WeightRule {WEIGHT_FOR_DIR, WEIGHT_FOR_EXIT, WEIGHT_FOR_MID, WEIGHT_FOR_GUARD, NO_WEIGHTING}
-
     private final Directory directory;
     private final TorConfigNodeFilter configNodeFilter;
-
-
     public CircuitNodeChooser(TorConfig config, Directory directory) {
         this.directory = directory;
         this.configNodeFilter = new TorConfigNodeFilter(config);
@@ -95,7 +90,6 @@ public class CircuitNodeChooser {
         return Objects.requireNonNull(bwr).chooseRandomRouterByWeight();
     }
 
-
     private @Nullable BandwidthWeightedRouters computeWeightedBandwidths(List<Router> candidates, ConsensusDocument consensus, WeightRule rule) {
         CircuitNodeChooserWeightParameters wp = CircuitNodeChooserWeightParameters.create(consensus, rule);
         if (!wp.isValid()) {
@@ -161,4 +155,6 @@ public class CircuitNodeChooser {
     private long kbToBytes(long bw) {
         return (bw > (Long.MAX_VALUE / 1000) ? Long.MAX_VALUE : bw * 1000);
     }
+
+    public enum WeightRule {WEIGHT_FOR_DIR, WEIGHT_FOR_EXIT, WEIGHT_FOR_MID, WEIGHT_FOR_GUARD, NO_WEIGHTING}
 }

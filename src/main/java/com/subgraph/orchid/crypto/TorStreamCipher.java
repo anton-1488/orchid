@@ -12,6 +12,26 @@ import java.security.GeneralSecurityException;
 
 public class TorStreamCipher {
     public static final int KEY_LEN = 16;
+    private static final int BLOCK_SIZE = 16;
+    private final Cipher cipher;
+    private final byte[] counter;
+    private final byte[] counterOut;
+    private final SecretKeySpec key;
+    /* Next byte of keystream in counterOut */
+    private int keystreamPointer = -1;
+    private TorStreamCipher(byte[] keyBytes) {
+        this(keyBytes, null);
+    }
+    private TorStreamCipher(byte[] keyBytes, byte[] iv) {
+        key = keyBytesToSecretKey(keyBytes);
+        cipher = createCipher(key);
+        counter = new byte[BLOCK_SIZE];
+        counterOut = new byte[BLOCK_SIZE];
+
+        if (iv != null) {
+            applyIV(iv);
+        }
+    }
 
     public static @NotNull TorStreamCipher createWithRandomKey() {
         final SecretKey randomKey = generateRandomKey();
@@ -26,50 +46,6 @@ public class TorStreamCipher {
     @Contract("_, _ -> new")
     public static @NotNull TorStreamCipher createFromKeyBytesWithIV(byte[] keyBytes, byte[] iv) {
         return new TorStreamCipher(keyBytes, iv);
-    }
-
-    private static final int BLOCK_SIZE = 16;
-    private final Cipher cipher;
-    private final byte[] counter;
-    private final byte[] counterOut;
-    /* Next byte of keystream in counterOut */
-    private int keystreamPointer = -1;
-    private final SecretKeySpec key;
-
-
-    private TorStreamCipher(byte[] keyBytes) {
-        this(keyBytes, null);
-    }
-
-    private TorStreamCipher(byte[] keyBytes, byte[] iv) {
-        key = keyBytesToSecretKey(keyBytes);
-        cipher = createCipher(key);
-        counter = new byte[BLOCK_SIZE];
-        counterOut = new byte[BLOCK_SIZE];
-
-        if (iv != null) {
-            applyIV(iv);
-        }
-    }
-
-    private void applyIV(byte @NotNull [] iv) {
-        if (iv.length != BLOCK_SIZE) {
-            throw new IllegalArgumentException();
-        }
-        System.arraycopy(iv, 0, counter, 0, BLOCK_SIZE);
-    }
-
-    public void encrypt(byte[] data) {
-        encrypt(data, 0, data.length);
-    }
-
-    public synchronized void encrypt(byte[] data, int offset, int length) {
-        for (int i = 0; i < length; i++)
-            data[i + offset] ^= nextKeystreamByte();
-    }
-
-    public byte[] getKeyBytes() {
-        return key.getEncoded();
     }
 
     @Contract(value = "_ -> new", pure = true)
@@ -95,6 +71,26 @@ public class TorStreamCipher {
         } catch (GeneralSecurityException e) {
             throw new TorException(e);
         }
+    }
+
+    private void applyIV(byte @NotNull [] iv) {
+        if (iv.length != BLOCK_SIZE) {
+            throw new IllegalArgumentException();
+        }
+        System.arraycopy(iv, 0, counter, 0, BLOCK_SIZE);
+    }
+
+    public void encrypt(byte[] data) {
+        encrypt(data, 0, data.length);
+    }
+
+    public synchronized void encrypt(byte[] data, int offset, int length) {
+        for (int i = 0; i < length; i++)
+            data[i + offset] ^= nextKeystreamByte();
+    }
+
+    public byte[] getKeyBytes() {
+        return key.getEncoded();
     }
 
     private byte nextKeystreamByte() {

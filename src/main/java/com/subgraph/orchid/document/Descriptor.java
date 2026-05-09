@@ -2,23 +2,20 @@ package com.subgraph.orchid.document;
 
 import com.subgraph.orchid.crypto.TorPublicKey;
 import com.subgraph.orchid.data.HexDigest;
-import com.subgraph.orchid.data.InetAddressUtils;
 
 import java.net.InetAddress;
 import java.util.Set;
 
 public interface Descriptor extends Document {
-    enum CacheLocation {NOT_CACHED, CACHED_CACHEFILE, CACHED_JOURNAL}
-
     HexDigest getDescriptorDigest();
-
-    void setLastListed(long timestamp);
 
     long getLastListed();
 
-    void setCacheLocation(CacheLocation location);
+    void setLastListed(long timestamp);
 
     CacheLocation getCacheLocation();
+
+    void setCacheLocation(CacheLocation location);
 
     int getBodyLength();
 
@@ -60,7 +57,7 @@ public interface Descriptor extends Document {
      * @return True if an exit connection to the specified destination is allowed
      * or false otherwise.
      */
-    boolean exitPolicyAccepts(InetAddressUtils address, int port);
+    boolean exitPolicyAccepts(InetAddress address, int port);
 
     /**
      * Return true if the exit policy of this router accepts most connections
@@ -71,4 +68,6 @@ public interface Descriptor extends Document {
      * or false otherwise.
      */
     boolean exitPolicyAccepts(int port);
+
+    enum CacheLocation {NOT_CACHED, CACHED_CACHEFILE, CACHED_JOURNAL}
 }

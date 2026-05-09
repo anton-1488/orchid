@@ -26,13 +26,13 @@ public class TrustedAuthorities {
     private final List<DirectoryServer> directoryServers = new ArrayList<>();
     private final int v3ServerCount;
 
-    public static TrustedAuthorities getInstance() {
-        return INSTANCE;
-    }
-
     private TrustedAuthorities() {
         initialize();
         v3ServerCount = countV3Servers();
+    }
+
+    public static TrustedAuthorities getInstance() {
+        return INSTANCE;
     }
 
     private int countV3Servers() {

@@ -1,7 +1,7 @@
 package com.subgraph.orchid.bridge;
 
-import com.subgraph.orchid.connections.ConnectionCache;
 import com.subgraph.orchid.GuardEntry;
+import com.subgraph.orchid.connections.ConnectionCache;
 import com.subgraph.orchid.exceptions.ConnectionIOException;
 import com.subgraph.orchid.router.Router;
 import org.slf4j.LoggerFactory;

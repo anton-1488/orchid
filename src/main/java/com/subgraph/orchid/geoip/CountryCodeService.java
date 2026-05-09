@@ -18,15 +18,14 @@ public class CountryCodeService {
     private final static String DATABASE_FILENAME = "/data/GeoLite2-Country.mmdb";
     private final static CountryCodeService DEFAULT_INSTANCE = new CountryCodeService();
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(CountryCodeService.class);
-
-    public static CountryCodeService getInstance() {
-        return DEFAULT_INSTANCE;
-    }
-
     private final DatabaseReader reader;
 
     public CountryCodeService() {
         this.reader = loadDatabase();
+    }
+
+    public static CountryCodeService getInstance() {
+        return DEFAULT_INSTANCE;
     }
 
     private @NotNull DatabaseReader loadDatabase() {

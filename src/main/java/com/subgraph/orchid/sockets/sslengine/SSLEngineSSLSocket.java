@@ -96,18 +96,13 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public void setUseClientMode(boolean mode) {
-        engine.setUseClientMode(mode);
-    }
-
-    @Override
     public boolean getUseClientMode() {
         return engine.getUseClientMode();
     }
 
     @Override
-    public void setNeedClientAuth(boolean need) {
-        engine.setNeedClientAuth(need);
+    public void setUseClientMode(boolean mode) {
+        engine.setUseClientMode(mode);
     }
 
     @Override
@@ -116,13 +111,18 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public void setWantClientAuth(boolean want) {
-        engine.setWantClientAuth(want);
+    public void setNeedClientAuth(boolean need) {
+        engine.setNeedClientAuth(need);
     }
 
     @Override
     public boolean getWantClientAuth() {
         return engine.getWantClientAuth();
+    }
+
+    @Override
+    public void setWantClientAuth(boolean want) {
+        engine.setWantClientAuth(want);
     }
 
     // ========== Socket passthrough methods ==========
@@ -173,13 +173,13 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public void setTcpNoDelay(boolean on) throws SocketException {
-        socket.setTcpNoDelay(on);
+    public boolean getTcpNoDelay() throws SocketException {
+        return socket.getTcpNoDelay();
     }
 
     @Override
-    public boolean getTcpNoDelay() throws SocketException {
-        return socket.getTcpNoDelay();
+    public void setTcpNoDelay(boolean on) throws SocketException {
+        socket.setTcpNoDelay(on);
     }
 
     @Override
@@ -193,18 +193,13 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public void setOOBInline(boolean on) throws SocketException {
-        socket.setOOBInline(on);
-    }
-
-    @Override
     public boolean getOOBInline() throws SocketException {
         return socket.getOOBInline();
     }
 
     @Override
-    public synchronized void setSoTimeout(int timeout) throws SocketException {
-        socket.setSoTimeout(timeout);
+    public void setOOBInline(boolean on) throws SocketException {
+        socket.setOOBInline(on);
     }
 
     @Override
@@ -213,8 +208,8 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public synchronized void setSendBufferSize(int size) throws SocketException {
-        socket.setSendBufferSize(size);
+    public synchronized void setSoTimeout(int timeout) throws SocketException {
+        socket.setSoTimeout(timeout);
     }
 
     @Override
@@ -223,8 +218,8 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public synchronized void setReceiveBufferSize(int size) throws SocketException {
-        socket.setReceiveBufferSize(size);
+    public synchronized void setSendBufferSize(int size) throws SocketException {
+        socket.setSendBufferSize(size);
     }
 
     @Override
@@ -233,8 +228,8 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public void setKeepAlive(boolean on) throws SocketException {
-        socket.setKeepAlive(on);
+    public synchronized void setReceiveBufferSize(int size) throws SocketException {
+        socket.setReceiveBufferSize(size);
     }
 
     @Override
@@ -243,8 +238,8 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public void setTrafficClass(int tc) throws SocketException {
-        socket.setTrafficClass(tc);
+    public void setKeepAlive(boolean on) throws SocketException {
+        socket.setKeepAlive(on);
     }
 
     @Override
@@ -253,13 +248,18 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public void setReuseAddress(boolean on) throws SocketException {
-        socket.setReuseAddress(on);
+    public void setTrafficClass(int tc) throws SocketException {
+        socket.setTrafficClass(tc);
     }
 
     @Override
     public boolean getReuseAddress() throws SocketException {
         return socket.getReuseAddress();
+    }
+
+    @Override
+    public void setReuseAddress(boolean on) throws SocketException {
+        socket.setReuseAddress(on);
     }
 
     @Override
@@ -283,13 +283,13 @@ public class SSLEngineSSLSocket extends SSLSocket implements HandshakeCallbackHa
     }
 
     @Override
-    public void setEnableSessionCreation(boolean flag) {
-        engine.setEnableSessionCreation(flag);
+    public boolean getEnableSessionCreation() {
+        return engine.getEnableSessionCreation();
     }
 
     @Override
-    public boolean getEnableSessionCreation() {
-        return engine.getEnableSessionCreation();
+    public void setEnableSessionCreation(boolean flag) {
+        engine.setEnableSessionCreation(flag);
     }
 
     // ========== Streams ==========

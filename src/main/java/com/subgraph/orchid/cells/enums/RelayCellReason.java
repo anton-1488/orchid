@@ -18,6 +18,12 @@ public enum RelayCellReason {
     TOR_PROTOCOL(13),
     NOT_DIRECTORY(14);
 
+    private final int reason;
+
+    RelayCellReason(int reason) {
+        this.reason = reason;
+    }
+
     public static @NotNull RelayCellReason ofReason(int reason) {
         for (RelayCellReason rsn : values()) {
             if (rsn.reason == reason) {
@@ -25,12 +31,6 @@ public enum RelayCellReason {
             }
         }
         throw new IllegalArgumentException("Unknown RelayCell reason: " + reason);
-    }
-
-    private final int reason;
-
-    RelayCellReason(int reason) {
-        this.reason = reason;
     }
 
     public int getReason() {

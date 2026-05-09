@@ -37,18 +37,6 @@ public class GuardEntryImpl implements GuardEntry {
         isAdded = true;
     }
 
-    public void setVersion(String version) {
-        this.version = version;
-    }
-
-    public void setCreatedTime(Instant time) {
-        this.createdTime = time;
-    }
-
-    public synchronized void setUnlistedSince(Instant time) {
-        this.unlistedSince = time;
-    }
-
     public synchronized void setDownSince(Instant downSince, Instant lastTried) {
         this.downSince = downSince;
         this.lastConnectAttempt = lastTried;
@@ -102,9 +90,17 @@ public class GuardEntryImpl implements GuardEntry {
         return version;
     }
 
+    public void setVersion(String version) {
+        this.version = version;
+    }
+
     @Override
     public Instant getCreatedTime() {
         return createdTime;
+    }
+
+    public void setCreatedTime(Instant time) {
+        this.createdTime = time;
     }
 
     @Override
@@ -120,6 +116,10 @@ public class GuardEntryImpl implements GuardEntry {
     @Override
     public Instant getUnlistedSince() {
         return unlistedSince;
+    }
+
+    public synchronized void setUnlistedSince(Instant time) {
+        this.unlistedSince = time;
     }
 
     @Override

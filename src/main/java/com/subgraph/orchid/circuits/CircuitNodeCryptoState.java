@@ -11,30 +11,11 @@ import org.jetbrains.annotations.NotNull;
 
 public class CircuitNodeCryptoState {
     public final static int KEY_MATERIAL_SIZE = TorMessageDigest.TOR_DIGEST_SIZE * 2 + TorStreamCipher.KEY_LEN * 2;
-
-    @Contract("_, _ -> new")
-    public static @NotNull CircuitNodeCryptoState createFromKeyMaterial(byte[] keyMaterial, byte[] verifyDigest) {
-        return new CircuitNodeCryptoState(keyMaterial, verifyDigest);
-    }
-
     private final HexDigest checksumDigest;
     private final TorMessageDigest forwardDigest;
     private final TorMessageDigest backwardDigest;
     private final TorStreamCipher forwardCipher;
     private final TorStreamCipher backwardCipher;
-
-    private static byte @NotNull [] extractDigestBytes(byte[] keyMaterial, int offset) {
-        byte[] digestBytes = new byte[TorMessageDigest.TOR_DIGEST_SIZE];
-        System.arraycopy(keyMaterial, offset, digestBytes, 0, TorMessageDigest.TOR_DIGEST_SIZE);
-        return digestBytes;
-    }
-
-    private static byte @NotNull [] extractCipherKey(byte[] keyMaterial, int offset) {
-        byte[] keyBytes = new byte[TorStreamCipher.KEY_LEN];
-        System.arraycopy(keyMaterial, offset, keyBytes, 0, TorStreamCipher.KEY_LEN);
-        return keyBytes;
-    }
-
     private CircuitNodeCryptoState(byte[] keyMaterial, byte[] verifyDigest) {
         checksumDigest = HexDigest.createFromDigestBytes(verifyDigest);
         int offset = 0;
@@ -51,6 +32,23 @@ public class CircuitNodeCryptoState {
         offset += TorStreamCipher.KEY_LEN;
 
         backwardCipher = TorStreamCipher.createFromKeyBytes(extractCipherKey(keyMaterial, offset));
+    }
+
+    @Contract("_, _ -> new")
+    public static @NotNull CircuitNodeCryptoState createFromKeyMaterial(byte[] keyMaterial, byte[] verifyDigest) {
+        return new CircuitNodeCryptoState(keyMaterial, verifyDigest);
+    }
+
+    private static byte @NotNull [] extractDigestBytes(byte[] keyMaterial, int offset) {
+        byte[] digestBytes = new byte[TorMessageDigest.TOR_DIGEST_SIZE];
+        System.arraycopy(keyMaterial, offset, digestBytes, 0, TorMessageDigest.TOR_DIGEST_SIZE);
+        return digestBytes;
+    }
+
+    private static byte @NotNull [] extractCipherKey(byte[] keyMaterial, int offset) {
+        byte[] keyBytes = new byte[TorStreamCipher.KEY_LEN];
+        System.arraycopy(keyMaterial, offset, keyBytes, 0, TorStreamCipher.KEY_LEN);
+        return keyBytes;
     }
 
     public boolean verifyPacketDigest(HexDigest packetDigest) {

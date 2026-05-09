@@ -11,6 +11,17 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class CircuitNodeImpl implements CircuitNode {
     private final static int CIRCWINDOW_START = 1000;
     private final static int CIRCWINDOW_INCREMENT = 100;
+    private final Router router;
+    private final CircuitNodeCryptoState cryptoState;
+    private final CircuitNode previousNode;
+    private final Object windowLock = new Object();
+    private final AtomicInteger packageWindow = new AtomicInteger(CIRCWINDOW_START);
+    private final AtomicInteger deliverWindow = new AtomicInteger(CIRCWINDOW_START);
+    private CircuitNodeImpl(Router router, CircuitNode previous, CircuitNodeCryptoState cryptoState) {
+        previousNode = previous;
+        this.router = router;
+        this.cryptoState = cryptoState;
+    }
 
     public static @NotNull CircuitNode createAnonymous(CircuitNode previous, byte[] keyMaterial, byte[] verifyDigest) {
         return createNode(null, previous, keyMaterial, verifyDigest);
@@ -23,20 +34,6 @@ public class CircuitNodeImpl implements CircuitNode {
     public static @NotNull CircuitNode createNode(Router r, CircuitNode previous, byte[] keyMaterial, byte[] verifyDigest) {
         CircuitNodeCryptoState cs = CircuitNodeCryptoState.createFromKeyMaterial(keyMaterial, verifyDigest);
         return new CircuitNodeImpl(r, previous, cs);
-    }
-
-    private final Router router;
-    private final CircuitNodeCryptoState cryptoState;
-    private final CircuitNode previousNode;
-    private final Object windowLock = new Object();
-
-    private final AtomicInteger packageWindow = new AtomicInteger(CIRCWINDOW_START);
-    private final AtomicInteger deliverWindow = new AtomicInteger(CIRCWINDOW_START);
-
-    private CircuitNodeImpl(Router router, CircuitNode previous, CircuitNodeCryptoState cryptoState) {
-        previousNode = previous;
-        this.router = router;
-        this.cryptoState = cryptoState;
     }
 
     @Override

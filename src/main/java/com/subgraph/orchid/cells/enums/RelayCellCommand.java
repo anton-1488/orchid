@@ -29,6 +29,12 @@ public enum RelayCellCommand {
     EXTEND2(14),
     EXTENDED2(15);
 
+    private final int command;
+
+    RelayCellCommand(int command) {
+        this.command = command;
+    }
+
     public static @NotNull RelayCellCommand ofCommand(int comand) {
         for (RelayCellCommand cmd : values()) {
             if (cmd.command == comand) {
@@ -36,12 +42,6 @@ public enum RelayCellCommand {
             }
         }
         throw new IllegalArgumentException("Unknown RelayCell command: " + comand);
-    }
-
-    private final int command;
-
-    RelayCellCommand(int command) {
-        this.command = command;
     }
 
     public int getCommand() {

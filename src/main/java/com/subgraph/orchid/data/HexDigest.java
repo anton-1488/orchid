@@ -30,6 +30,16 @@ import java.util.HexFormat;
  */
 public class HexDigest {
     private static final HexFormat HEX = HexFormat.of().withLowerCase();
+    private final byte[] digestBytes;
+    private final boolean isDigest256;
+
+    private HexDigest(byte @NotNull [] data) {
+        if (data.length != TorMessageDigest.TOR_DIGEST_SIZE && data.length != TorMessageDigest.TOR_DIGEST256_SIZE) {
+            throw new TorException("Digest data is not the correct length " + data.length + " != (" + TorMessageDigest.TOR_DIGEST_SIZE + " or " + TorMessageDigest.TOR_DIGEST256_SIZE + ")");
+        }
+        digestBytes = data.clone();
+        isDigest256 = digestBytes.length == TorMessageDigest.TOR_DIGEST256_SIZE;
+    }
 
     @Contract("_ -> new")
     public static @NotNull HexDigest createFromBase32String(String b32) {
@@ -59,15 +69,9 @@ public class HexDigest {
         return new HexDigest(digest.getDigestBytes());
     }
 
-    private final byte[] digestBytes;
-    private final boolean isDigest256;
-
-    private HexDigest(byte @NotNull [] data) {
-        if (data.length != TorMessageDigest.TOR_DIGEST_SIZE && data.length != TorMessageDigest.TOR_DIGEST256_SIZE) {
-            throw new TorException("Digest data is not the correct length " + data.length + " != (" + TorMessageDigest.TOR_DIGEST_SIZE + " or " + TorMessageDigest.TOR_DIGEST256_SIZE + ")");
-        }
-        digestBytes = data.clone();
-        isDigest256 = digestBytes.length == TorMessageDigest.TOR_DIGEST256_SIZE;
+    @Contract(pure = true)
+    private static @NotNull String stripTrailingEquals(@NotNull String s) {
+        return s.replaceAll("=+$", "");
     }
 
     public boolean isDigest256() {
@@ -107,11 +111,6 @@ public class HexDigest {
         } else {
             return b64;
         }
-    }
-
-    @Contract(pure = true)
-    private static @NotNull String stripTrailingEquals(@NotNull String s) {
-        return s.replaceAll("=+$", "");
     }
 
     public boolean equals(Object o) {

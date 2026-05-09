@@ -46,18 +46,17 @@ public class ConnectionImpl implements Connection {
 
     private final TorConfig config;
     private final SSLSocket socket;
-    private InputStream input;
-    private OutputStream output;
     private final Router router;
     private final Map<Integer, Circuit> circuitMap = new ConcurrentHashMap<>();
     private final BlockingQueue<Cell> connectionControlCells = new LinkedBlockingQueue<>();
     private final TorInitializationTracker initializationTracker;
     private final boolean isDirectoryConnection;
-
+    private final AtomicLong lastActivity = new AtomicLong();
+    private InputStream input;
+    private OutputStream output;
     private int currentId = 1;
     private boolean isConnected;
     private volatile boolean isClosed;
-    private final AtomicLong lastActivity = new AtomicLong();
 
     public ConnectionImpl(TorConfig config, SSLSocket socket, Router router, TorInitializationTracker tracker, boolean isDirectoryConnection) {
         Objects.requireNonNull(config);

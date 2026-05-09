@@ -10,6 +10,14 @@ import java.net.InetAddress;
 
 public class Network {
     public static final Network ALL_ADDRESSES = new Network(InetAddressUtils.createAddressFromString("0.0.0.0"), 0, "*");
+    private final InetAddress network;
+    private final int maskValue;
+    private final String originalString;
+    private Network(InetAddress network, int bits, String originalString) {
+        this.network = network;
+        this.maskValue = createMask(bits);
+        this.originalString = originalString;
+    }
 
     @Contract("_ -> new")
     public static @NotNull Network createFromString(@NotNull String networkString) {
@@ -29,16 +37,6 @@ public class Network {
         } catch (NumberFormatException e) {
             throw new TorParsingException("Invalid netblock mask bit value: " + parts[1]);
         }
-    }
-
-    private final InetAddress network;
-    private final int maskValue;
-    private final String originalString;
-
-    private Network(InetAddress network, int bits, String originalString) {
-        this.network = network;
-        this.maskValue = createMask(bits);
-        this.originalString = originalString;
     }
 
     private static int createMask(int maskBits) {

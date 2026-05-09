@@ -35,11 +35,10 @@ public class CircuitCreationTask implements Runnable {
     private final CircuitPathChooser pathChooser;
     private final CircuitBuildHandler buildHandler;
     private final CircuitBuildHandler internalBuildHandler;
-    // To avoid obnoxiously printing a warning every second
-    private int notEnoughDirectoryInformationWarningCounter = 0;
-
     private final CircuitPredictor predictor;
     private final AtomicLong lastNewCircuit;
+    // To avoid obnoxiously printing a warning every second
+    private int notEnoughDirectoryInformationWarningCounter = 0;
 
     public CircuitCreationTask(Directory directory, ConnectionCache connectionCache, CircuitPathChooser pathChooser, CircuitManagerImpl circuitManager, TorInitializationTracker initializationTracker) {
         this.directory = directory;

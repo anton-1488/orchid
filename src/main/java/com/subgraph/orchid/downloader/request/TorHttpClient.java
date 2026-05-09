@@ -20,8 +20,8 @@ import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
 public final class TorHttpClient {
-    private static final Logger log = LoggerFactory.getLogger(TorHttpClient.class);
     public static final int SOCKS_PORT = 9050;
+    private static final Logger log = LoggerFactory.getLogger(TorHttpClient.class);
     private static final HttpClient.Builder HTTP_CLIENT_BUILDER = HttpClient.newBuilder()
             .cookieHandler(new CookieManager())
             .executor(Globals.VIRTUAL_EXECUTOR)

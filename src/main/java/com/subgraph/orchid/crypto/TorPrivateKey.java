@@ -12,6 +12,12 @@ import java.security.interfaces.RSAPublicKey;
 
 public class TorPrivateKey {
     private static final SecureRandom RANDOM = new SecureRandom();
+    private final TorPublicKey publicKey;
+    private final RSAPrivateKey privateKey;
+    TorPrivateKey(RSAPrivateKey privateKey, RSAPublicKey publicKey) {
+        this.privateKey = privateKey;
+        this.publicKey = new TorPublicKey(publicKey);
+    }
 
     @Contract(" -> new")
     public static @NotNull TorPrivateKey generateNewKeypair() {
@@ -23,14 +29,6 @@ public class TorPrivateKey {
         } catch (Exception e) {
             throw new TorException(e);
         }
-    }
-
-    private final TorPublicKey publicKey;
-    private final RSAPrivateKey privateKey;
-
-    TorPrivateKey(RSAPrivateKey privateKey, RSAPublicKey publicKey) {
-        this.privateKey = privateKey;
-        this.publicKey = new TorPublicKey(publicKey);
     }
 
     public TorPublicKey getPublicKey() {

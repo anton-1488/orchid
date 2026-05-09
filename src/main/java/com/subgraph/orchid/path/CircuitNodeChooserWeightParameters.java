@@ -18,6 +18,13 @@ class CircuitNodeChooserWeightParameters {
 
     private final static String ZERO = "zero";
     private final static String ONE = "one";
+    private final double[] vars;
+    private final boolean isValid;
+
+    private CircuitNodeChooserWeightParameters(double[] vars, boolean isValid) {
+        this.vars = vars;
+        this.isValid = isValid;
+    }
 
     @Contract("_, _ -> new")
     public static @NotNull CircuitNodeChooserWeightParameters create(@NotNull ConsensusDocument consensus, CircuitNodeChooser.WeightRule rule) {
@@ -72,14 +79,6 @@ class CircuitNodeChooserWeightParameters {
                     ONE, ONE, ONE, ONE,
                     ONE, ONE, ONE, ONE};
         };
-    }
-
-    private final double[] vars;
-    private final boolean isValid;
-
-    private CircuitNodeChooserWeightParameters(double[] vars, boolean isValid) {
-        this.vars = vars;
-        this.isValid = isValid;
     }
 
     public boolean isValid() {

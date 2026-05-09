@@ -24,10 +24,9 @@ import java.nio.charset.StandardCharsets;
  * various subsystem modules.
  */
 public class Tor {
-    private static final org.slf4j.Logger log = LoggerFactory.getLogger(Tor.class);
     public final static String TOR_IMPLEMENTATION = "PlovDev/Orchid";
     public final static String TOR_VERSION = "2.0";
-
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(Tor.class);
     private final static Charset defaultCharset = createDefaultCharset();
 
     private static Charset createDefaultCharset() {

@@ -8,6 +8,15 @@ import java.net.InetAddress;
 
 public class PolicyRule {
     public static final String WILDCARD = "*";
+    private final boolean isAcceptRule;
+    private final Network network;
+    private final PortRange portRange;
+
+    private PolicyRule(Network network, PortRange portRange, boolean isAccept) {
+        this.network = network;
+        this.portRange = portRange;
+        this.isAcceptRule = isAccept;
+    }
 
     @Contract("_ -> new")
     public static @NotNull PolicyRule createAcceptFromString(String rule) {
@@ -42,16 +51,6 @@ public class PolicyRule {
         } else {
             return PortRange.createFromString(portRange);
         }
-    }
-
-    private final boolean isAcceptRule;
-    private final Network network;
-    private final PortRange portRange;
-
-    private PolicyRule(Network network, PortRange portRange, boolean isAccept) {
-        this.network = network;
-        this.portRange = portRange;
-        this.isAcceptRule = isAccept;
     }
 
     public boolean matchesPort(int port) {

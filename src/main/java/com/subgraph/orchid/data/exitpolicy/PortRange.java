@@ -6,6 +6,21 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 public class PortRange {
+    private final static int MAX_PORT = 0xFFFF;
+    public final static PortRange ALL_PORTS = new PortRange(1, MAX_PORT);
+    private final int portStart;
+    private final int portEnd;
+    private PortRange(int portValue) {
+        this(portValue, portValue);
+    }
+    private PortRange(int start, int end) {
+        if (!isValidRange(start, end)) {
+            throw new TorException("Invalid port range: " + start + "-" + end);
+        }
+        portStart = start;
+        portEnd = end;
+    }
+
     @Contract("_ -> new")
     public static @NotNull PortRange createFromString(@NotNull String ports) {
         String[] parts = ports.split("-");
@@ -28,23 +43,6 @@ public class PortRange {
         } catch (NumberFormatException e) {
             throw new TorParsingException("Could not parse port value: " + port);
         }
-    }
-
-    private final static int MAX_PORT = 0xFFFF;
-    public final static PortRange ALL_PORTS = new PortRange(1, MAX_PORT);
-    private final int portStart;
-    private final int portEnd;
-
-    private PortRange(int portValue) {
-        this(portValue, portValue);
-    }
-
-    private PortRange(int start, int end) {
-        if (!isValidRange(start, end)) {
-            throw new TorException("Invalid port range: " + start + "-" + end);
-        }
-        portStart = start;
-        portEnd = end;
     }
 
     private static boolean isValidRange(int start, int end) {

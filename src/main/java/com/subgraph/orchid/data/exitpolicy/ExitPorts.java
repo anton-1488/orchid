@@ -10,6 +10,13 @@ import java.util.List;
  * Used by router status entries in consensus documents
  */
 public class ExitPorts {
+    private final List<PortRange> ranges = new ArrayList<>();
+    private final boolean areAcceptPorts;
+
+    private ExitPorts(boolean acceptPorts) {
+        this.areAcceptPorts = acceptPorts;
+    }
+
     public static @NotNull ExitPorts createAcceptExitPorts(String ports) {
         ExitPorts exitPorts = new ExitPorts(true);
         exitPorts.parsePortRanges(ports);
@@ -20,13 +27,6 @@ public class ExitPorts {
         ExitPorts exitPorts = new ExitPorts(false);
         exitPorts.parsePortRanges(ports);
         return exitPorts;
-    }
-
-    private final List<PortRange> ranges = new ArrayList<>();
-    private final boolean areAcceptPorts;
-
-    private ExitPorts(boolean acceptPorts) {
-        this.areAcceptPorts = acceptPorts;
     }
 
     public boolean areAcceptPorts() {

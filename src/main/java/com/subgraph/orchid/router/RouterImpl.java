@@ -6,252 +6,260 @@ import com.subgraph.orchid.directory.Directory;
 import com.subgraph.orchid.document.Descriptor;
 import com.subgraph.orchid.exceptions.TorException;
 import com.subgraph.orchid.geoip.CountryCodeService;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.net.InetAddress;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Set;
 
 public class RouterImpl implements Router {
-	public static RouterImpl createFromRouterStatus(Directory directory, RouterStatus status) {
-		return new RouterImpl(directory, status);
-	}
+    private final Directory directory;
+    private final HexDigest identityHash;
+    protected volatile RouterStatus status;
+    private volatile String cachedCountryCode;
+    private volatile Descriptor descriptor;
 
-	private final Directory directory;
-	private final HexDigest identityHash;
-	protected RouterStatus status;
-	private Descriptor descriptor;
-	
-	private volatile String cachedCountryCode;
-	
-	protected RouterImpl(Directory directory, RouterStatus status) {
-		this.directory = directory;
-		this.identityHash = status.getIdentity();
-		this.status = status;
-		refreshDescriptor();
-	}
+    protected RouterImpl(Directory directory, @NotNull RouterStatus status) {
+        this.directory = directory;
+        this.identityHash = status.getIdentity();
+        this.status = status;
+        refreshDescriptor();
+    }
 
-	public void updateStatus(RouterStatus status) {
-		if(!identityHash.equals(status.getIdentity()))
-			throw new TorException("Identity hash does not match status update");
-		this.status = status;
-		this.cachedCountryCode = null;
-		this.descriptor = null;
-		refreshDescriptor();
-	}
+    @Contract("_, _ -> new")
+    public static @NotNull RouterImpl createFromRouterStatus(Directory directory, RouterStatus status) {
+        return new RouterImpl(directory, status);
+    }
 
-	public boolean isDescriptorDownloadable() {
-		refreshDescriptor();
-		if(descriptor != null) {
-			return false;
-		}
-	
-		final long now = System.currentTimeMillis();
-		final long diff = now - status.getPublicationTime().getDate().getTime();
-		return diff > (1000 * 60 * 10);	
-	}
-	
-	public String getVersion() {
-		return status.getVersion();
-	}
+    public void updateStatus(@NotNull RouterStatus status) {
+        if (!identityHash.equals(status.getIdentity())) {
+            throw new TorException("Identity hash does not match status update");
+        }
+        this.status = status;
+        this.cachedCountryCode = null;
+        this.descriptor = null;
+        refreshDescriptor();
+    }
 
-	public HexDigest getDescriptorDigest() {
-		return status.getDescriptorDigest();
-	}
+    @Override
+    public boolean isDescriptorDownloadable() {
+        refreshDescriptor();
+        if (descriptor != null) {
+            return false;
+        }
 
-	public InetAddress getAddress() {
-		return status.getAddress();
-	}
+        long now = System.currentTimeMillis();
+        long diff = now - status.getPublicationTime().toEpochMilli();
+        return diff > (1000 * 60 * 10);
+    }
 
-	public Descriptor getCurrentDescriptor() {
-		refreshDescriptor();
-		return descriptor;
-	}
+    @Override
+    public String getVersion() {
+        return status.getVersion();
+    }
 
-	private synchronized void refreshDescriptor() {
-		if(descriptor != null || directory == null) {
-			return;
-		}
-		if(status.getMicrodescriptorDigest() != null) {
-			descriptor = directory.getMicrodescriptorFromCache(status.getMicrodescriptorDigest());
-		} else if(status.getDescriptorDigest() != null){
-			descriptor = directory.getBasicDescriptorFromCache(status.getDescriptorDigest());
-		}
-	}
+    @Override
+    public HexDigest getDescriptorDigest() {
+        return status.getDescriptorDigest();
+    }
 
-	public HexDigest getMicrodescriptorDigest() {
-		return status.getMicrodescriptorDigest();
-	}
+    @Override
+    public InetAddress getAddress() {
+        return status.getAddress();
+    }
 
-	public boolean hasFlag(String flag) {
-		return status.hasFlag(flag);
-	}
+    @Override
+    public Descriptor getCurrentDescriptor() {
+        refreshDescriptor();
+        return descriptor;
+    }
 
-	public boolean isHibernating() {
-		final RouterDescriptor rd = downcastDescriptor();
-		if(rd == null) {
-			return false;
-		} else {
-			return rd.isHibernating();
-		}
-	}
+    private synchronized void refreshDescriptor() {
+        if (descriptor != null || directory == null) {
+            return;
+        }
+        if (status.getMicrodescriptorDigest() != null) {
+            descriptor = directory.getMicrodescriptorFromCache(status.getMicrodescriptorDigest());
+        } else if (status.getDescriptorDigest() != null) {
+            descriptor = directory.getBasicDescriptorFromCache(status.getDescriptorDigest());
+        }
+    }
 
-	public boolean isRunning() {
-		return hasFlag("Running");
-	}
+    @Override
+    public HexDigest getMicrodescriptorDigest() {
+        return status.getMicrodescriptorDigest();
+    }
 
-	public boolean isValid() {
-		return hasFlag("Valid");
-	}
+    public boolean hasFlag(String flag) {
+        return status.hasFlag(flag);
+    }
 
-	public boolean isBadExit() {
-		return hasFlag("BadExit");
-	}
+    @Override
+    public boolean isHibernating() {
+        RouterDescriptor rd = downcastDescriptor();
+        return rd != null && rd.isHibernating();
+    }
 
-	public boolean isPossibleGuard() {
-		return hasFlag("Guard");
-	}
+    @Override
+    public boolean isRunning() {
+        return hasFlag("Running");
+    }
 
-	public boolean isExit() {
-		return hasFlag("Exit");
-	}
+    @Override
+    public boolean isValid() {
+        return hasFlag("Valid");
+    }
 
-	public boolean isFast() {
-		return hasFlag("Fast");
-	}
+    @Override
+    public boolean isBadExit() {
+        return hasFlag("BadExit");
+    }
 
-	public boolean isStable() {
-		return hasFlag("Stable");
-	}
-	
-	public boolean isHSDirectory() {
-		return hasFlag("HSDir");
-	}
+    @Override
+    public boolean isPossibleGuard() {
+        return hasFlag("Guard");
+    }
 
-	public int getDirectoryPort() {
-		return status.getDirectoryPort();
-	}
+    @Override
+    public boolean isExit() {
+        return hasFlag("Exit");
+    }
 
-	public HexDigest getIdentityHash() {
-		return identityHash;
-	}
-	
-	public TorPublicKey getIdentityKey() {
-		final RouterDescriptor rd = downcastDescriptor();
-		if(rd != null) {
-			return rd.getIdentityKey();
-		} else {
-			return null;
-		}
-	}
+    @Override
+    public boolean isFast() {
+        return hasFlag("Fast");
+    }
 
-	public String getNickname() {
-		return status.getNickname();
-	}
+    @Override
+    public boolean isStable() {
+        return hasFlag("Stable");
+    }
 
-	public int getOnionPort() {
-		return status.getRouterPort();
-	}
+    @Override
+    public boolean isHSDirectory() {
+        return hasFlag("HSDir");
+    }
 
-	public TorPublicKey getOnionKey() {
-		refreshDescriptor();
-		if(descriptor != null) {
-			return descriptor.getOnionKey();
-		} else {
-			return null;
-		}
-	}
+    @Override
+    public int getDirectoryPort() {
+        return status.getDirectoryPort();
+    }
 
-	public byte[] getNTorOnionKey() {
-		refreshDescriptor();
-		if(descriptor != null) {
-			return descriptor.getNTorOnionKey();
-		} else {
-			return null;
-		}
-	}
+    @Override
+    public HexDigest getIdentityHash() {
+        return identityHash;
+    }
 
-	public boolean hasBandwidth() {
-		return status.hasBandwidth();
-	}
+    @Override
+    public TorPublicKey getIdentityKey() {
+        RouterDescriptor rd = downcastDescriptor();
+        return rd == null ? null : rd.getIdentityKey();
+    }
 
-	public int getEstimatedBandwidth() {
-		return status.getEstimatedBandwidth();
-	}
+    @Override
+    public String getNickname() {
+        return status.getNickname();
+    }
 
-	public int getMeasuredBandwidth() {
-		return status.getMeasuredBandwidth();
-	}
+    @Override
+    public int getOnionPort() {
+        return status.getRouterPort();
+    }
 
-	public Set<String> getFamilyMembers() {
-		refreshDescriptor();
-		if(descriptor != null) {
-			return descriptor.getFamilyMembers();
-		} else {
-			return Collections.emptySet();
-		}
-	}
-	
-	public int getAverageBandwidth() {
-		final RouterDescriptor rd = downcastDescriptor();
-		if(rd == null) {
-			return 0;
-		} else {
-			return rd.getAverageBandwidth();
-		}
-	}
+    @Override
+    public TorPublicKey getOnionKey() {
+        refreshDescriptor();
+        return descriptor == null ? null : descriptor.getOnionKey();
+    }
 
-	public int getBurstBandwidth() {
-		final RouterDescriptor rd = downcastDescriptor();
-		if(rd == null) {
-			return 0;
-		} else {
-			return rd.getBurstBandwidth();
-		}
-	}
+    @Override
+    public byte[] getNTorOnionKey() {
+        refreshDescriptor();
+        return descriptor == null ? null : descriptor.getNTorOnionKey();
+    }
 
-	public int getObservedBandwidth() {
-		final RouterDescriptor rd = downcastDescriptor();
-		if(rd == null) {
-			return 0;
-		} else {
-			return rd.getObservedBandwidth();
-		}
-	}
+    @Override
+    public boolean hasBandwidth() {
+        return status.hasBandwidth();
+    }
 
-	public boolean exitPolicyAccepts(InetAddress address, int port) {
-		refreshDescriptor();
-		if(descriptor == null) {
-			return false;
-		} else if(address == null) {
-			return descriptor.exitPolicyAccepts(port);
-		} else {
-			return descriptor.exitPolicyAccepts(address, port);
-		}
-	}
+    @Override
+    public int getEstimatedBandwidth() {
+        return status.getEstimatedBandwidth();
+    }
 
-	public boolean exitPolicyAccepts(int port) {
-		return exitPolicyAccepts(null, port);
-	}
-	
-	public String toString() {
-		return "Router["+ getNickname() +" ("+getAddress() +":"+ getOnionPort() +")]";
-	}
+    @Override
+    public int getMeasuredBandwidth() {
+        return status.getMeasuredBandwidth();
+    }
 
-	public String getCountryCode() {
-		String cc = cachedCountryCode;
-		if(cc == null) {
-			cc = CountryCodeService.getInstance().getCountryCodeForAddress(getAddress());
-			cachedCountryCode = cc;
-		}
-		return cc;
-	}
-	
-	private RouterDescriptor downcastDescriptor() {
-		refreshDescriptor();
-		if(descriptor instanceof RouterDescriptor) {
-			return (RouterDescriptor) descriptor;
-		} else {
-			return null;
-		}
-	}
+    @Override
+    public Set<String> getFamilyMembers() {
+        refreshDescriptor();
+        return descriptor == null ? Collections.emptySet() : descriptor.getFamilyMembers();
+    }
+
+    @Override
+    public int getAverageBandwidth() {
+        RouterDescriptor rd = downcastDescriptor();
+        return rd == null ? 0 : rd.getAverageBandwidth();
+    }
+
+    @Override
+    public int getBurstBandwidth() {
+        RouterDescriptor rd = downcastDescriptor();
+        return rd == null ? 0 : rd.getBurstBandwidth();
+    }
+
+    @Override
+    public int getObservedBandwidth() {
+        RouterDescriptor rd = downcastDescriptor();
+        return rd == null ? 0 : rd.getObservedBandwidth();
+    }
+
+    @Override
+    public boolean exitPolicyAccepts(InetAddress address, int port) {
+        refreshDescriptor();
+        if (descriptor == null) {
+            return false;
+        } else if (address == null) {
+            return descriptor.exitPolicyAccepts(port);
+        } else {
+            return descriptor.exitPolicyAccepts(address, port);
+        }
+    }
+
+    @Override
+    public boolean exitPolicyAccepts(int port) {
+        return exitPolicyAccepts(null, port);
+    }
+
+    @Override
+    public synchronized String getCountryCode() {
+        cachedCountryCode = Objects.requireNonNullElse(cachedCountryCode, CountryCodeService.getInstance().getCountryCodeForAddress(getAddress()));
+        return cachedCountryCode;
+    }
+
+    private @Nullable RouterDescriptor downcastDescriptor() {
+        refreshDescriptor();
+        if (descriptor instanceof RouterDescriptor descr) {
+            return descr;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "RouterImpl{" +
+                "directory=" + directory +
+                ", identityHash=" + identityHash +
+                ", status=" + status +
+                ", descriptor=" + descriptor +
+                ", cachedCountryCode='" + cachedCountryCode + '\'' +
+                '}';
+    }
 }

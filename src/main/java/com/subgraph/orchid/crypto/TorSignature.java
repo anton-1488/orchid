@@ -16,6 +16,13 @@ public class TorSignature {
     private final static String ID_SIGNATURE_BEGIN = "-----BEGIN ID SIGNATURE-----";
     private final static String SIGNATURE_END = "-----END SIGNATURE-----";
     private final static String ID_SIGNATURE_END = "-----END ID SIGNATURE-----";
+    private final byte[] signatureBytes;
+    private final DigestAlgorithm digestAlgorithm;
+
+    private TorSignature(byte[] signatureBytes, DigestAlgorithm digestAlgorithm) {
+        this.signatureBytes = signatureBytes;
+        this.digestAlgorithm = digestAlgorithm;
+    }
 
     @Contract("_ -> new")
     public static @NotNull TorSignature createFromPEMBuffer(String buffer) {
@@ -50,16 +57,6 @@ public class TorSignature {
         }
     }
 
-    public enum DigestAlgorithm {DIGEST_SHA1, DIGEST_SHA256}
-
-    private final byte[] signatureBytes;
-    private final DigestAlgorithm digestAlgorithm;
-
-    private TorSignature(byte[] signatureBytes, DigestAlgorithm digestAlgorithm) {
-        this.signatureBytes = signatureBytes;
-        this.digestAlgorithm = digestAlgorithm;
-    }
-
     public byte[] getSignatureBytes() {
         return Arrays.copyOf(signatureBytes, signatureBytes.length);
     }
@@ -75,4 +72,6 @@ public class TorSignature {
     public String toString() {
         return "TorSignature: (" + signatureBytes.length + " bytes)";
     }
+
+    public enum DigestAlgorithm {DIGEST_SHA1, DIGEST_SHA256}
 }

@@ -24,14 +24,6 @@ public enum KeyCertificateKeyword {
         this.argumentCount = argumentCount;
     }
 
-    public String getKeyword() {
-        return keyword;
-    }
-
-    public int getArgumentCount() {
-        return argumentCount;
-    }
-
     public static KeyCertificateKeyword findKeyword(String keyword) {
         for (KeyCertificateKeyword k : values()) {
             if (k.getKeyword().equals(keyword)) {
@@ -39,5 +31,13 @@ public enum KeyCertificateKeyword {
             }
         }
         return UNKNOWN_KEYWORD;
+    }
+
+    public String getKeyword() {
+        return keyword;
+    }
+
+    public int getArgumentCount() {
+        return argumentCount;
     }
 }

@@ -1,316 +1,398 @@
 package com.subgraph.orchid.router;
 
-import java.nio.ByteBuffer;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
-
 import com.subgraph.orchid.Tor;
 import com.subgraph.orchid.crypto.TorPublicKey;
 import com.subgraph.orchid.data.BandwidthHistory;
 import com.subgraph.orchid.data.HexDigest;
-import com.subgraph.orchid.data.IPv4Address;
-import com.subgraph.orchid.data.Timestamp;
 import com.subgraph.orchid.data.exitpolicy.ExitPolicy;
+import org.jetbrains.annotations.NotNull;
+
+import java.net.InetAddress;
+import java.nio.ByteBuffer;
+import java.time.Instant;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 public class RouterDescriptorImpl implements RouterDescriptor {
-	private String nickname;
-	private IPv4Address address;
-	private int routerPort;
-	private int directoryPort;
+    private final ExitPolicy exitPolicy = new ExitPolicy();
 
-	private int averageBandwidth = -1;
-	private int burstBandwidth = -1;
-	private int observedBandwidth = -1;
+    private String nickname;
+    private InetAddress address;
+    private int routerPort;
+    private int directoryPort;
+    private int averageBandwidth = -1;
+    private int burstBandwidth = -1;
+    private int observedBandwidth = -1;
+    private String platform;
+    private Instant published;
+    private HexDigest fingerprint;
+    private boolean hibernating;
+    private int uptime;
+    private TorPublicKey onionKey;
+    private byte[] ntorOnionKey;
+    private TorPublicKey identityKey;
+    private String contact;
+    private Set<String> familyMembers = Collections.emptySet();
+    private Set<Integer> linkProtocols = Collections.emptySet();
+    private Set<Integer> circuitProtocols = Collections.emptySet();
+    private BandwidthHistory readHistory;
+    private BandwidthHistory writeHistory;
+    private boolean eventDNS = false;
+    private boolean cachesExtraInfo = false;
+    private boolean hiddenServiceDir = false;
+    private HexDigest extraInfoDigest = null;
+    private boolean allowSingleHopExits = false;
+    private boolean hasValidSignature = false;
+    private HexDigest descriptorDigest;
+    private String rawDocumentData;
+    private long lastListed;
+    private CacheLocation cacheLocation = CacheLocation.NOT_CACHED;
 
-	private String platform;
+    public void setPublished(Instant published) {
+        this.published = published;
+    }
 
-	private Timestamp published;
+    public void setNtorOnionKey(byte[] key) {
+        this.ntorOnionKey = key;
+    }
 
-	private HexDigest fingerprint;
+    public void setEventDNS() {
+        eventDNS = true;
+    }
 
-	private boolean hibernating;
+    public void setHiddenServiceDir() {
+        hiddenServiceDir = true;
+    }
 
-	private int uptime;
+    public void setCachesExtraInfo() {
+        cachesExtraInfo = true;
+    }
 
-	private TorPublicKey onionKey;
-	private byte[] ntorOnionKey;
-	private TorPublicKey identityKey;
-	private ExitPolicy exitPolicy = new ExitPolicy();
+    public void setAllowSingleHopExits() {
+        allowSingleHopExits = true;
+    }
 
-	private String contact;
-	private Set<String> familyMembers = Collections.emptySet();
-	private Set<Integer> linkProtocols = Collections.emptySet();
-	private Set<Integer> circuitProtocols = Collections.emptySet();
+    public void setValidSignature() {
+        hasValidSignature = true;
+    }
 
-	private BandwidthHistory readHistory;
-	private BandwidthHistory writeHistory;
+    public void setDescriptorHash(HexDigest digest) {
+        descriptorDigest = digest;
+    }
 
-	private boolean eventDNS = false;
-	private boolean cachesExtraInfo = false;
-	private boolean hiddenServiceDir = false;
-	private HexDigest extraInfoDigest = null;
-	private boolean allowSingleHopExits = false;
-	private boolean hasValidSignature = false;
+    public void addAcceptRule(String rule) {
+        exitPolicy.addAcceptRule(rule);
+    }
 
-	private HexDigest descriptorDigest;
-	private String rawDocumentData;
-	
-	private long lastListed;
-	private CacheLocation cacheLocation = CacheLocation.NOT_CACHED;
-	
-	public void setNickname(String nickname) { this.nickname = nickname; }
-	public void setAddress(IPv4Address address) { this.address = address; }
-	public void setRouterPort(int port) { this.routerPort = port; }
-	void setDirectoryPort(int port) { this.directoryPort = port; }
-	void setPlatform(String platform) { this.platform = platform; }
-	void setPublished(Timestamp published) { this.published = published; }
-	void setFingerprint(HexDigest fingerprint) { this.fingerprint = fingerprint; }
-	void setHibernating(boolean flag) { this.hibernating = flag; }
-	void setUptime(int uptime) { this.uptime = uptime; }
-	public void setOnionKey(TorPublicKey key) { this.onionKey = key; }
-	void setNtorOnionKey(byte[] key) { this.ntorOnionKey = key; }
-	void setIdentityKey(TorPublicKey key) { this.identityKey = key; }
-	void setContact(String contact) { this.contact = contact; }
-	void setEventDNS() { eventDNS = true; }
-	void setHiddenServiceDir() { hiddenServiceDir = true; }
-	void setExtraInfoDigest(HexDigest digest) { this.extraInfoDigest = digest; }
-	void setCachesExtraInfo() { cachesExtraInfo = true; }
-	void setAllowSingleHopExits() { allowSingleHopExits = true; }
-	void setReadHistory(BandwidthHistory history) { this.readHistory= history; }
-	void setWriteHistory(BandwidthHistory history) { this.writeHistory = history; }
-	void setValidSignature() { hasValidSignature = true; }
-	void setDescriptorHash(HexDigest digest) { descriptorDigest = digest; }
-	void setRawDocumentData(String rawData) { rawDocumentData = rawData; }
+    public void addRejectRule(String rule) {
+        exitPolicy.addRejectRule(rule);
+    }
 
-	void addAcceptRule(String rule) {
-		exitPolicy.addAcceptRule(rule);
-	}
+    public void setBandwidthValues(int average, int burst, int observed) {
+        this.averageBandwidth = average;
+        this.burstBandwidth = burst;
+        this.observedBandwidth = observed;
+    }
 
-	void addRejectRule(String rule) {
-		exitPolicy.addRejectRule(rule);
-	}
+    public void addFamilyMember(String familyMember) {
+        if (familyMembers.isEmpty()) {
+            familyMembers = new HashSet<>();
+        }
+        familyMembers.add(familyMember);
+    }
 
-	void setBandwidthValues(int average, int burst, int observed) {
-		this.averageBandwidth = average;
-		this.burstBandwidth = burst;
-		this.observedBandwidth = observed;
-	}
+    public void addCircuitProtocolVersion(int version) {
+        if (circuitProtocols.isEmpty()) {
+            circuitProtocols = new HashSet<>();
+        }
+        circuitProtocols.add(version);
+    }
 
-	void addFamilyMember(String familyMember) {
-		if(familyMembers.isEmpty()) {
-			familyMembers = new HashSet<String>();
-		}
-		familyMembers.add(familyMember);
-	}
+    public void addLinkProtocolVersion(int version) {
+        if (linkProtocols.isEmpty()) {
+            linkProtocols = new HashSet<>();
+        }
+        linkProtocols.add(version);
+    }
 
-	void addCircuitProtocolVersion(int version) {
-		if(circuitProtocols.isEmpty())
-			circuitProtocols = new HashSet<Integer>();
-		circuitProtocols.add(version);
-	}
+    @Override
+    public boolean isValidDocument() {
+        // verify required fields exist, see dirspec.txt section 2.1
+        return hasValidSignature && (nickname != null) && (address != null) && (averageBandwidth != -1) && (routerPort != 0 || directoryPort != 0) && (published != null) && (onionKey != null) && (identityKey != null) && (descriptorDigest != null);
+    }
 
-	void addLinkProtocolVersion(int version) {
-		if(linkProtocols.isEmpty())
-			linkProtocols = new HashSet<Integer>();
-		linkProtocols.add(version);	
-	}
+    @Override
+    public String getNickname() {
+        return nickname;
+    }
 
-	public boolean isValidDocument() {
-		// verify required fields exist, see dirspec.txt section 2.1
-		return hasValidSignature && (nickname != null) && (address != null) &&
-			(averageBandwidth != -1) && (routerPort != 0 || directoryPort != 0) &&
-			(published != null) && (onionKey != null) && (identityKey != null) &&
-			(descriptorDigest != null);
-	}
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
 
-	public String getNickname() {
-		return nickname;
-	}
+    @Override
+    public InetAddress getAddress() {
+        return address;
+    }
 
-	public IPv4Address getAddress() {
-		return address;
-	}
+    public void setAddress(InetAddress address) {
+        this.address = address;
+    }
 
-	public int getRouterPort() {
-		return routerPort;
-	}
+    @Override
+    public int getRouterPort() {
+        return routerPort;
+    }
 
-	public int getDirectoryPort() {
-		return directoryPort;
-	}
+    public void setRouterPort(int port) {
+        this.routerPort = port;
+    }
 
-	public int getAverageBandwidth() {
-		return averageBandwidth;
-	}
+    @Override
+    public int getDirectoryPort() {
+        return directoryPort;
+    }
 
-	public int getBurstBandwidth() {
-		return burstBandwidth;
-	}
+    public void setDirectoryPort(int port) {
+        this.directoryPort = port;
+    }
 
-	public int getObservedBandwidth() {
-		return observedBandwidth;
-	}
+    @Override
+    public int getAverageBandwidth() {
+        return averageBandwidth;
+    }
 
-	public String getPlatform() {
-		return platform;
-	}
+    @Override
+    public int getBurstBandwidth() {
+        return burstBandwidth;
+    }
 
-	public HexDigest getFingerprint() {
-		return fingerprint;
-	}
+    @Override
+    public int getObservedBandwidth() {
+        return observedBandwidth;
+    }
 
-	public int getUptime() {
-		return uptime;
-	}
+    @Override
+    public String getPlatform() {
+        return platform;
+    }
 
-	public TorPublicKey getOnionKey() {
-		return onionKey;
-	}
+    public void setPlatform(String platform) {
+        this.platform = platform;
+    }
 
-	public byte[] getNTorOnionKey() {
-		return ntorOnionKey;
-	}
+    @Override
+    public HexDigest getFingerprint() {
+        return fingerprint;
+    }
 
-	public TorPublicKey getIdentityKey() {
-		return identityKey;
-	}
+    public void setFingerprint(HexDigest fingerprint) {
+        this.fingerprint = fingerprint;
+    }
 
-	public String getContact() {
-		return contact;
-	}
+    @Override
+    public int getUptime() {
+        return uptime;
+    }
 
-	public boolean isHibernating() {
-		return hibernating;
-	}
+    public void setUptime(int uptime) {
+        this.uptime = uptime;
+    }
 
-	public boolean cachesExtraInfo() {
-		return cachesExtraInfo;
-	}
+    @Override
+    public TorPublicKey getOnionKey() {
+        return onionKey;
+    }
 
-	public boolean allowsSingleHopExits() {
-		return allowSingleHopExits;
-	}
+    public void setOnionKey(TorPublicKey key) {
+        this.onionKey = key;
+    }
 
-	public Timestamp getPublishedTime() {
-		return published;
-	}
+    @Override
+    public byte[] getNTorOnionKey() {
+        return ntorOnionKey;
+    }
 
-	public String toString() {
-		StringBuilder builder = new StringBuilder();
-		builder.append("Router Descriptor: (name: ");
-		builder.append(nickname);
-		builder.append(" orport=");
-		builder.append(routerPort);
-		builder.append(" dirport=");
-		builder.append(directoryPort);
-		builder.append(" address=");
-		builder.append(address);
-		builder.append(" platform=");
-		builder.append(platform);
-		builder.append(" published=");
-		builder.append(published.getDate());
-		builder.append(")");
-		return builder.toString();
-	}
+    @Override
+    public TorPublicKey getIdentityKey() {
+        return identityKey;
+    }
 
-	public void print() {
-		System.out.println("nickname: "+ nickname +" IP: "+ address +" port: "+ routerPort);
-		System.out.println("directory port: "+ directoryPort +" platform: "+ platform);
-		System.out.println("Bandwidth(avg/burst/observed): "+ averageBandwidth +"/"+ burstBandwidth +"/"+ observedBandwidth);
-		System.out.println("Publication time: "+ published +" Uptime: "+ uptime);
-		if(fingerprint != null)
-			System.out.println("Fingerprint: "+ fingerprint);
-		if(contact != null)
-			System.out.println("Contact: "+ contact);
-	}
-	public boolean exitPolicyAccepts(IPv4Address address, int port) {
-		return exitPolicy.acceptsDestination(address, port);
-	}
+    public void setIdentityKey(TorPublicKey key) {
+        this.identityKey = key;
+    }
 
-	public boolean exitPolicyAccepts(int port) {
-		return exitPolicy.acceptsPort(port);
-	}
+    @Override
+    public String getContact() {
+        return contact;
+    }
 
-	public HexDigest getExtraInfoDigest() {
-		return extraInfoDigest;
-	}
+    public void setContact(String contact) {
+        this.contact = contact;
+    }
 
-	public boolean isHiddenServiceDirectory() {
-		return hiddenServiceDir;
-	}
+    @Override
+    public boolean isHibernating() {
+        return hibernating;
+    }
 
-	public Set<String> getFamilyMembers() {
-		return familyMembers;
-	}
-	
-	public boolean supportsEventDNS() {
-		return eventDNS;
-	}
+    public void setHibernating(boolean flag) {
+        this.hibernating = flag;
+    }
 
-	public BandwidthHistory getReadHistory() {
-		return readHistory;
-	}
+    @Override
+    public boolean cachesExtraInfo() {
+        return cachesExtraInfo;
+    }
 
-	public BandwidthHistory getWriteHistory() {
-		return writeHistory;
-	}
+    @Override
+    public boolean allowsSingleHopExits() {
+        return allowSingleHopExits;
+    }
 
-	public boolean isNewerThan(RouterDescriptor other) {
-		return other.getPublishedTime().isBefore(published);
-	}
-	
-	public HexDigest getDescriptorDigest() {
-		return descriptorDigest;
-	}
-	
-	public String getRawDocumentData() {
-		return rawDocumentData;
-	}
-	
-	public ByteBuffer getRawDocumentBytes() {
-		if(getRawDocumentData() == null) {
-			return ByteBuffer.allocate(0);
-		} else {
-			return ByteBuffer.wrap(getRawDocumentData().getBytes(Tor.getDefaultCharset()));
-		}
-	}
+    @Override
+    public Instant getPublishedTime() {
+        return published;
+    }
 
-	public boolean equals(Object o) {
-		if(!(o instanceof RouterDescriptorImpl)) 
-			return false;
-		final RouterDescriptorImpl other = (RouterDescriptorImpl) o;
-		if(other.getDescriptorDigest() == null || descriptorDigest == null)
-			return false;
+    @Override
+    public boolean exitPolicyAccepts(InetAddress address, int port) {
+        return exitPolicy.acceptsDestination(address, port);
+    }
 
-		return other.getDescriptorDigest().equals(descriptorDigest);
-	}
+    @Override
+    public boolean exitPolicyAccepts(int port) {
+        return exitPolicy.acceptsPort(port);
+    }
 
-	public int hashCode() {
-		if(descriptorDigest == null)
-			return 0;
-		return descriptorDigest.hashCode();
-	}
-	
-	public ExitPolicy getExitPolicy() {
-		return exitPolicy;
-	}
+    @Override
+    public HexDigest getExtraInfoDigest() {
+        return extraInfoDigest;
+    }
 
-	public void setLastListed(long timestamp) {
-		this.lastListed = timestamp;
-	}
+    public void setExtraInfoDigest(HexDigest digest) {
+        this.extraInfoDigest = digest;
+    }
 
-	public long getLastListed() {
-		return lastListed;
-	}
-	public void setCacheLocation(CacheLocation location) {
-		this.cacheLocation = location;
-	}
-	public CacheLocation getCacheLocation() {
-		return cacheLocation;
-	}
+    @Override
+    public boolean isHiddenServiceDirectory() {
+        return hiddenServiceDir;
+    }
 
-	public int getBodyLength() {
-		return rawDocumentData.length();
-	}
+    @Override
+    public Set<String> getFamilyMembers() {
+        return familyMembers;
+    }
+
+    @Override
+    public boolean supportsEventDNS() {
+        return eventDNS;
+    }
+
+    public BandwidthHistory getReadHistory() {
+        return readHistory;
+    }
+
+    public void setReadHistory(BandwidthHistory history) {
+        this.readHistory = history;
+    }
+
+    public BandwidthHistory getWriteHistory() {
+        return writeHistory;
+    }
+
+    public void setWriteHistory(BandwidthHistory history) {
+        this.writeHistory = history;
+    }
+
+    @Override
+    public boolean isNewerThan(@NotNull RouterDescriptor other) {
+        return other.getPublishedTime().isBefore(published);
+    }
+
+    @Override
+    public HexDigest getDescriptorDigest() {
+        return descriptorDigest;
+    }
+
+    @Override
+    public String getRawDocumentData() {
+        return rawDocumentData;
+    }
+
+    public void setRawDocumentData(String rawData) {
+        rawDocumentData = rawData;
+    }
+
+    @Override
+    public ByteBuffer getRawDocumentBytes() {
+        return getRawDocumentData() == null ? ByteBuffer.allocate(0) : ByteBuffer.wrap(getRawDocumentData().getBytes(Tor.getDefaultCharset()));
+    }
+
+    @Override
+    public ExitPolicy getExitPolicy() {
+        return exitPolicy;
+    }
+
+    @Override
+    public long getLastListed() {
+        return lastListed;
+    }
+
+    @Override
+    public void setLastListed(long timestamp) {
+        this.lastListed = timestamp;
+    }
+
+    @Override
+    public CacheLocation getCacheLocation() {
+        return cacheLocation;
+    }
+
+    @Override
+    public void setCacheLocation(CacheLocation location) {
+        this.cacheLocation = location;
+    }
+
+    @Override
+    public int getBodyLength() {
+        return rawDocumentData.length();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        RouterDescriptorImpl that = (RouterDescriptorImpl) o;
+        return Objects.equals(descriptorDigest, that.descriptorDigest);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(descriptorDigest);
+    }
+
+    @Override
+    public String getVersion() {
+        //TODO: add version returning impl
+        return "";
+    }
+
+    @Override
+    public String toString() {
+        return "RouterDescriptorImpl{" +
+                "exitPolicy=" + exitPolicy +
+                ", nickname='" + nickname + '\'' +
+                ", platform='" + platform + '\'' +
+                ", uptime=" + uptime +
+                ", identityKey=" + identityKey +
+                ", contact='" + contact + '\'' +
+                ", familyMembers=" + familyMembers +
+                ", eventDNS=" + eventDNS +
+                ", allowSingleHopExits=" + allowSingleHopExits +
+                ", descriptorDigest=" + descriptorDigest +
+                ", lastListed=" + lastListed +
+                '}';
+    }
 }

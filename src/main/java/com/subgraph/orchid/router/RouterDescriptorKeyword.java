@@ -44,21 +44,20 @@ public enum RouterDescriptorKeyword {
         this.argumentCount = argumentCount;
     }
 
-    public String getKeyword() {
-        return keyword;
-    }
-
-    public int getArgumentCount() {
-        return argumentCount;
-    }
-
     public static RouterDescriptorKeyword findKeyword(String keyword) {
         for (RouterDescriptorKeyword k : values()) {
             if (k.getKeyword().equals(keyword)) {
                 return k;
             }
         }
-
         return UNKNOWN_KEYWORD;
+    }
+
+    public String getKeyword() {
+        return keyword;
+    }
+
+    public int getArgumentCount() {
+        return argumentCount;
     }
 }

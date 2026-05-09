@@ -8,20 +8,6 @@ import java.util.List;
 import java.util.Set;
 
 public interface ConsensusDocument extends Document {
-    enum ConsensusFlavor {NS, MICRODESC}
-
-    enum SignatureStatus {STATUS_VERIFIED, STATUS_FAILED, STATUS_NEED_CERTS}
-
-    interface RequiredCertificate {
-        int getDownloadFailureCount();
-
-        void incrementDownloadFailureCount();
-
-        HexDigest getAuthorityIdentity();
-
-        HexDigest getSigningKey();
-    }
-
     ConsensusFlavor getFlavor();
 
     Instant getValidAfterTime();
@@ -59,4 +45,18 @@ public interface ConsensusDocument extends Document {
     int getBandwidthWeight(String tag);
 
     boolean getUseNTorHandshake();
+
+    enum ConsensusFlavor {NS, MICRODESC}
+
+    enum SignatureStatus {STATUS_VERIFIED, STATUS_FAILED, STATUS_NEED_CERTS}
+
+    interface RequiredCertificate {
+        int getDownloadFailureCount();
+
+        void incrementDownloadFailureCount();
+
+        HexDigest getAuthorityIdentity();
+
+        HexDigest getSigningKey();
+    }
 }

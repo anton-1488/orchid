@@ -81,6 +81,12 @@ public enum CellCommand {
      */
     AUTHORIZE(132);
 
+    private final int command;
+
+    CellCommand(int command) {
+        this.command = command;
+    }
+
     public static @NotNull CellCommand ofCommand(int comand) {
         for (CellCommand cmd : values()) {
             if (cmd.command == comand) {
@@ -96,12 +102,6 @@ public enum CellCommand {
 
     public boolean isControlCommand() {
         return this == VERSIONS || this == NETINFO || this == CERTS || this == AUTH_CHALLENGE || this == AUTHENTICATE;
-    }
-
-    private final int command;
-
-    CellCommand(int command) {
-        this.command = command;
     }
 
     public int getCommand() {

@@ -37,6 +37,17 @@ public class TorNTorKeyAgreement implements TorKeyAgreement {
         this.publicKey_X = getPublicKeyForPrivate(secretKey_x);
     }
 
+    public static byte[] hmac256(byte[] input, byte[] key) {
+        SecretKeySpec keyspec = new SecretKeySpec(key, "HmacSHA256");
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(keyspec);
+            return mac.doFinal(input);
+        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
+            throw new IllegalStateException("Failed to create HmacSHA256 instance: " + e);
+        }
+    }
+
     @Override
     public byte[] createOnionSkin() {
         ByteBuffer buffer = makeBuffer(NTOR_ONIONSKIN_LEN);
@@ -133,17 +144,6 @@ public class TorNTorKeyAgreement implements TorKeyAgreement {
 
     public byte[] tweak(String suffix, byte[] input) {
         return hmac256(input, getStringConstant(suffix));
-    }
-
-    public static byte[] hmac256(byte[] input, byte[] key) {
-        SecretKeySpec keyspec = new SecretKeySpec(key, "HmacSHA256");
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(keyspec);
-            return mac.doFinal(input);
-        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
-            throw new IllegalStateException("Failed to create HmacSHA256 instance: " + e);
-        }
     }
 
     public byte[] getStringConstant(String suffix) {

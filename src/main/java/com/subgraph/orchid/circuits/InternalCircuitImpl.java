@@ -13,16 +13,8 @@ import java.util.List;
 import java.util.concurrent.TimeoutException;
 
 public class InternalCircuitImpl extends CircuitImpl implements InternalCircuit, DirectoryCircuit, HiddenServiceCircuit {
-    public enum InternalType {
-        UNUSED,
-        HS_INTRODUCTION,
-        HS_DIRECTORY,
-        HS_CIRCUIT
-    }
-
-    private InternalType type;
     private final boolean ntorEnabled;
-
+    private InternalType type;
     public InternalCircuitImpl(CircuitManagerImpl circuitManager, List<Router> prechosenPath) {
         super(circuitManager, prechosenPath);
         this.type = InternalType.UNUSED;
@@ -98,5 +90,12 @@ public class InternalCircuitImpl extends CircuitImpl implements InternalCircuit,
             removeStream(stream);
             throw e;
         }
+    }
+
+    public enum InternalType {
+        UNUSED,
+        HS_INTRODUCTION,
+        HS_DIRECTORY,
+        HS_CIRCUIT
     }
 }

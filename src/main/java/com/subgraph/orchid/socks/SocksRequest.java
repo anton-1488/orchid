@@ -50,6 +50,10 @@ public abstract class SocksRequest {
         return hostname;
     }
 
+    protected void setHostname(String name) {
+        this.hostname = name;
+    }
+
     public String getTarget() {
         return (hostname != null ? hostname : "[IP]") + ":" + port;
     }
@@ -57,10 +61,6 @@ public abstract class SocksRequest {
     protected void setPortData(byte @NotNull [] data) throws SocksRequestException {
         if (data.length != 2) throw new SocksRequestException("Invalid port data");
         port = ((data[0] & 0xFF) << 8) | (data[1] & 0xFF);
-    }
-
-    protected void setHostname(String name) {
-        this.hostname = name;
     }
 
     // ByteBuffer-based I/O

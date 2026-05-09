@@ -3,31 +3,20 @@ package com.subgraph.orchid.circuits;
 import com.subgraph.orchid.crypto.TorRandom;
 
 public class CircuitStatus {
-    public enum CircuitState {
-        UNCONNECTED("Unconnected"),
-        BUILDING("Building"),
-        FAILED("Failed"),
-        OPEN("Open"),
-        DESTROYED("Destroyed");
-        private final String name;
-
-        CircuitState(String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String toString() {
-            return name;
-        }
-    }
-
     private long timestampCreated;
     private long timestampDirty;
     private int currentStreamId;
     private volatile CircuitState state = CircuitState.UNCONNECTED;
-
     public CircuitStatus() {
         initializeCurrentStreamId();
+    }
+
+    private static long millisecondsElapsedSince(long then) {
+        if (then == 0) {
+            return 0;
+        }
+        long now = System.currentTimeMillis();
+        return now - then;
     }
 
     private void initializeCurrentStreamId() {
@@ -51,14 +40,6 @@ public class CircuitStatus {
 
     public synchronized long getMillisecondsDirty() {
         return millisecondsElapsedSince(timestampDirty);
-    }
-
-    private static long millisecondsElapsedSince(long then) {
-        if (then == 0) {
-            return 0;
-        }
-        long now = System.currentTimeMillis();
-        return now - then;
     }
 
     public synchronized boolean isDirty() {
@@ -99,5 +80,23 @@ public class CircuitStatus {
             currentStreamId = 1;
         }
         return currentStreamId;
+    }
+
+    public enum CircuitState {
+        UNCONNECTED("Unconnected"),
+        BUILDING("Building"),
+        FAILED("Failed"),
+        OPEN("Open"),
+        DESTROYED("Destroyed");
+        private final String name;
+
+        CircuitState(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
     }
 }

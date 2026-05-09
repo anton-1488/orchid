@@ -22,14 +22,6 @@ public enum AddressType {
         this.value = value;
     }
 
-    public int getValue() {
-        return value;
-    }
-
-    public byte getByteValue() {
-        return (byte) value;
-    }
-
     public static AddressType fromValue(int value) {
         for (AddressType type : values()) {
             if (type.value == value) {
@@ -37,5 +29,13 @@ public enum AddressType {
             }
         }
         throw new IllegalArgumentException("Unknown address type: " + value);
+    }
+
+    public int getValue() {
+        return value;
+    }
+
+    public byte getByteValue() {
+        return (byte) value;
     }
 }

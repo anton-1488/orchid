@@ -7,7 +7,6 @@ import com.subgraph.orchid.data.HexDigest;
 import com.subgraph.orchid.exceptions.TorParsingException;
 
 import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.time.Instant;
 
 /**
@@ -169,7 +168,7 @@ public interface DocumentFieldParser {
      * @throws TorParsingException If no arguments are remaining or if the current argument cannot
      *                             be parsed as an IPv4 network address.
      */
-    InetAddress parseAddress() throws UnknownHostException;
+    InetAddress parseAddress();
 
     /**
      * Extract a document object following the current keyword line and interpret it as a PEM

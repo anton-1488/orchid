@@ -10,13 +10,18 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class DirectoryAuthorityStatus implements RouterStatus {
+    private final Set<String> flags = new HashSet<>();
     private String nickname;
     private HexDigest identity;
     private InetAddress address;
     private int routerPort;
     private int directoryPort;
-    private final Set<String> flags = new HashSet<>();
     private HexDigest v3Ident;
+
+    public DirectoryAuthorityStatus() {
+        addFlag("Authority");
+        addFlag("V2Dir");
+    }
 
     public void setHiddenServiceAuthority() {
         addFlag("HSDir");
@@ -29,42 +34,17 @@ public class DirectoryAuthorityStatus implements RouterStatus {
     public void setBridgeAuthority() {
     }
 
-    public void setNickname(String name) {
-        nickname = name;
-    }
-
-    public void setIdentity(HexDigest identity) {
-        this.identity = identity;
-    }
-
-    public void setAddress(InetAddress address) {
-        this.address = address;
-    }
-
-    public void setRouterPort(int port) {
-        this.routerPort = port;
-    }
-
-    public void setDirectoryPort(int port) {
-        this.directoryPort = port;
-    }
-
     public void addFlag(String flag) {
         this.flags.add(flag);
-    }
-
-    public void setV3Ident(HexDigest v3Ident) {
-        this.v3Ident = v3Ident;
-    }
-
-    public DirectoryAuthorityStatus() {
-        addFlag("Authority");
-        addFlag("V2Dir");
     }
 
     @Override
     public InetAddress getAddress() {
         return address;
+    }
+
+    public void setAddress(InetAddress address) {
+        this.address = address;
     }
 
     @Override
@@ -75,6 +55,10 @@ public class DirectoryAuthorityStatus implements RouterStatus {
     @Override
     public int getDirectoryPort() {
         return directoryPort;
+    }
+
+    public void setDirectoryPort(int port) {
+        this.directoryPort = port;
     }
 
     @Override
@@ -92,6 +76,10 @@ public class DirectoryAuthorityStatus implements RouterStatus {
         return identity;
     }
 
+    public void setIdentity(HexDigest identity) {
+        this.identity = identity;
+    }
+
     @Override
     public boolean hasBandwidth() {
         return false;
@@ -107,6 +95,10 @@ public class DirectoryAuthorityStatus implements RouterStatus {
         return nickname;
     }
 
+    public void setNickname(String name) {
+        nickname = name;
+    }
+
     @Override
     public Instant getPublicationTime() {
         return null;
@@ -115,6 +107,10 @@ public class DirectoryAuthorityStatus implements RouterStatus {
     @Override
     public int getRouterPort() {
         return routerPort;
+    }
+
+    public void setRouterPort(int port) {
+        this.routerPort = port;
     }
 
     @Override
@@ -139,5 +135,9 @@ public class DirectoryAuthorityStatus implements RouterStatus {
 
     public HexDigest getV3Ident() {
         return v3Ident;
+    }
+
+    public void setV3Ident(HexDigest v3Ident) {
+        this.v3Ident = v3Ident;
     }
 }

@@ -11,12 +11,11 @@ import org.jetbrains.annotations.NotNull;
 import java.nio.ByteBuffer;
 
 public class CellImpl implements Cell {
-    private final int circuitId;
-    private final CellCommand command;
-
     protected final ByteBuffer cellBuffer;
     protected final CellReader reader;
     protected final CellWriter writer;
+    private final int circuitId;
+    private final CellCommand command;
 
     /**
      * Variable length cell constructor (ie: VERSIONS cells only)

@@ -30,72 +30,16 @@ public class StateFile {
     private static final Logger log = LoggerFactory.getLogger(StateFile.class);
 
     private final List<GuardEntry> guardEntries = new CopyOnWriteArrayList<>();
-
-    private static class Line {
-        final String line;
-        int offset;
-
-        public Line(String line) {
-            this.line = line;
-            offset = 0;
-        }
-
-        private boolean hasChars() {
-            return offset < line.length();
-        }
-
-        private char getChar() {
-            return line.charAt(offset);
-        }
-
-        private void incrementOffset(int n) {
-            offset += n;
-            if (offset > line.length()) {
-                offset = line.length();
-            }
-        }
-
-        private void skipWhitespace() {
-            while (hasChars() && Character.isWhitespace(getChar())) {
-                offset += 1;
-            }
-        }
-
-        public @Nullable String nextToken() {
-            skipWhitespace();
-            if (!hasChars()) {
-                return null;
-            }
-
-            StringBuilder token = new StringBuilder();
-            while (hasChars() && !Character.isWhitespace(getChar())) {
-                token.append(getChar());
-                offset += 1;
-            }
-            return token.toString();
-        }
-
-        public @Nullable Instant parseDate() {
-            skipWhitespace();
-            if (!hasChars()) {
-                return null;
-            }
-            TemporalAccessor date = dateFormat.parse(line.substring(offset));
-            incrementOffset(DATE_LENGTH);
-            return Instant.from(date);
-        }
-    }
-
-    public String formatDate(Instant date) {
-        return dateFormat.format(date);
-    }
-
     private final DirectoryStore directoryStore;
     private final Directory directory;
 
     public StateFile(DirectoryStore store, Directory directory) {
         this.directoryStore = store;
         this.directory = directory;
+    }
+
+    public String formatDate(Instant date) {
+        return dateFormat.format(date);
     }
 
     public GuardEntry createGuardEntryFor(Router router) {
@@ -271,5 +215,60 @@ public class StateFile {
             }
         }
         return new Line(sb.toString());
+    }
+
+    private static class Line {
+        final String line;
+        int offset;
+
+        public Line(String line) {
+            this.line = line;
+            offset = 0;
+        }
+
+        private boolean hasChars() {
+            return offset < line.length();
+        }
+
+        private char getChar() {
+            return line.charAt(offset);
+        }
+
+        private void incrementOffset(int n) {
+            offset += n;
+            if (offset > line.length()) {
+                offset = line.length();
+            }
+        }
+
+        private void skipWhitespace() {
+            while (hasChars() && Character.isWhitespace(getChar())) {
+                offset += 1;
+            }
+        }
+
+        public @Nullable String nextToken() {
+            skipWhitespace();
+            if (!hasChars()) {
+                return null;
+            }
+
+            StringBuilder token = new StringBuilder();
+            while (hasChars() && !Character.isWhitespace(getChar())) {
+                token.append(getChar());
+                offset += 1;
+            }
+            return token.toString();
+        }
+
+        public @Nullable Instant parseDate() {
+            skipWhitespace();
+            if (!hasChars()) {
+                return null;
+            }
+            TemporalAccessor date = dateFormat.parse(line.substring(offset));
+            incrementOffset(DATE_LENGTH);
+            return Instant.from(date);
+        }
     }
 }

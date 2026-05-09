@@ -10,23 +10,6 @@ import java.util.List;
 public class BandwidthWeightedRouters {
     public static final long MAX_SCALE = Long.MAX_VALUE / 4;
     public static final double EPSILON = 0.1;
-
-    private static class WeightedRouter {
-        private final Router router;
-        private boolean isUnknown;
-        private double weightedBandwidth;
-        private long scaledBandwidth;
-
-        WeightedRouter(Router router, double bw) {
-            this.router = router;
-            this.weightedBandwidth = bw;
-        }
-
-        void scaleBandwidth(double scaleFactor) {
-            scaledBandwidth = Math.round(weightedBandwidth * scaleFactor);
-        }
-    }
-
     private final List<WeightedRouter> weightedRouters = new ArrayList<>();
     private double totalExitBw;
     private double totalNonExitBw;
@@ -175,5 +158,21 @@ public class BandwidthWeightedRouters {
         }
         unknownCount = 0;
         isScaled = false;
+    }
+
+    private static class WeightedRouter {
+        private final Router router;
+        private boolean isUnknown;
+        private double weightedBandwidth;
+        private long scaledBandwidth;
+
+        WeightedRouter(Router router, double bw) {
+            this.router = router;
+            this.weightedBandwidth = bw;
+        }
+
+        void scaleBandwidth(double scaleFactor) {
+            scaledBandwidth = Math.round(weightedBandwidth * scaleFactor);
+        }
     }
 }

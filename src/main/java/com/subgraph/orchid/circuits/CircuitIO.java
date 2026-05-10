@@ -262,7 +262,7 @@ public class CircuitIO {
 
     public synchronized void removeStream(@NotNull StreamImpl stream) {
         boolean shouldClose;
-        streamMap.remove(stream.getStreamId());
+        streamMap.remove(stream.getStreamId()).close();
         shouldClose = streamMap.isEmpty() && isMarkedForClose;
         if (shouldClose) {
             closeCircuit();

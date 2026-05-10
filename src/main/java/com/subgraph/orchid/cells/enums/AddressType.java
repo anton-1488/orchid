@@ -1,5 +1,7 @@
 package com.subgraph.orchid.cells.enums;
 
+import org.jetbrains.annotations.NotNull;
+
 public enum AddressType {
     /**
      * HOSTNAME Address Type.
@@ -22,7 +24,7 @@ public enum AddressType {
         this.value = value;
     }
 
-    public static AddressType fromValue(int value) {
+    public static @NotNull AddressType fromValue(int value) {
         for (AddressType type : values()) {
             if (type.value == value) {
                 return type;

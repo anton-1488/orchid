@@ -14,6 +14,7 @@ public class TorPrivateKey {
     private static final SecureRandom RANDOM = new SecureRandom();
     private final TorPublicKey publicKey;
     private final RSAPrivateKey privateKey;
+
     TorPrivateKey(RSAPrivateKey privateKey, RSAPublicKey publicKey) {
         this.privateKey = privateKey;
         this.publicKey = new TorPublicKey(publicKey);

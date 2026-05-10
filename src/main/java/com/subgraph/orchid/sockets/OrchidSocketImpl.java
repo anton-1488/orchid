@@ -21,7 +21,7 @@ public class OrchidSocketImpl extends SocketImpl {
 
     @Override
     public void setOption(int optID, Object value) {
-        // Ignored.
+        // No-op
     }
 
     @Override

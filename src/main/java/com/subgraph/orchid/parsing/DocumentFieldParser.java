@@ -82,6 +82,10 @@ public interface DocumentFieldParser {
      */
     int parseInteger(String item);
 
+    boolean parseBoolean();
+
+    boolean parseBoolean(String item);
+
     /**
      * Extract the next argument and interpret it as a comma separated list of integers.
      *

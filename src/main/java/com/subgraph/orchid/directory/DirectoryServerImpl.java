@@ -55,6 +55,7 @@ public class DirectoryServerImpl extends RouterImpl implements DirectoryServer {
      * Return true if this DirectoryServer entry has
      * complete and valid information.
      */
+    @Override
     public boolean isValid() {
         return true;
     }

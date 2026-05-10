@@ -7,6 +7,7 @@ public class CircuitStatus {
     private long timestampDirty;
     private int currentStreamId;
     private volatile CircuitState state = CircuitState.UNCONNECTED;
+
     public CircuitStatus() {
         initializeCurrentStreamId();
     }

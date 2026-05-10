@@ -13,7 +13,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class StreamExitRequest implements ExitTarget {
-
     private final boolean isAddress;
     private final InetAddress address;
     private final String hostname;
@@ -25,6 +24,7 @@ public class StreamExitRequest implements ExitTarget {
     private volatile CompletableFuture<Stream> future = new CompletableFuture<>();
     private CompletionStatus completionStatus;
     private Stream stream;
+
     public StreamExitRequest(InetAddress address, int port) {
         this(true, "", address, port);
     }

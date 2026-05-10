@@ -96,7 +96,6 @@ public class RouterDescriptorParser implements DocumentParser<RouterDescriptor> 
                 currentDescriptor.setFingerprint(fieldParser.parseFingerprint());
                 break;
             case HIBERNATING:
-                //FIXME: return method parseBoolean to field parser
                 currentDescriptor.setHibernating(fieldParser.parseBoolean());
                 break;
             case UPTIME:

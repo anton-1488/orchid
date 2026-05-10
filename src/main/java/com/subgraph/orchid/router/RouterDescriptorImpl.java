@@ -14,8 +14,12 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class RouterDescriptorImpl implements RouterDescriptor {
+    public static final Pattern VERSION_PATTERN = Pattern.compile("Tor (\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)");
+
     private final ExitPolicy exitPolicy = new ExitPolicy();
 
     private String nickname;
@@ -375,8 +379,12 @@ public class RouterDescriptorImpl implements RouterDescriptor {
 
     @Override
     public String getVersion() {
-        //TODO: add version returning impl
-        return "";
+        if (platform == null) {
+            return "";
+        }
+
+        Matcher matcher = VERSION_PATTERN.matcher(platform);
+        return matcher.find() ? matcher.group(1) : "";
     }
 
     @Override

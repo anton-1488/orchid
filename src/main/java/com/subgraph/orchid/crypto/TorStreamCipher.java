@@ -17,11 +17,14 @@ public class TorStreamCipher {
     private final byte[] counter;
     private final byte[] counterOut;
     private final SecretKeySpec key;
+
     /* Next byte of keystream in counterOut */
     private int keystreamPointer = -1;
+
     private TorStreamCipher(byte[] keyBytes) {
         this(keyBytes, null);
     }
+
     private TorStreamCipher(byte[] keyBytes, byte[] iv) {
         key = keyBytesToSecretKey(keyBytes);
         cipher = createCipher(key);

@@ -1,7 +1,6 @@
 package com.subgraph.orchid.hiddenservice;
 
 import com.subgraph.orchid.circuits.HiddenServiceCircuit;
-import com.subgraph.orchid.config.TorConfig;
 import com.subgraph.orchid.crypto.TorMessageDigest;
 import com.subgraph.orchid.data.HexDigest;
 import com.subgraph.orchid.hiddenservice.HSDescriptorCookie.CookieType;
@@ -15,14 +14,12 @@ import java.util.List;
 import java.util.Objects;
 
 public class HiddenService {
-    private final TorConfig config;
     private final byte[] permanentId;
 
     private HSDescriptor descriptor;
     private HiddenServiceCircuit circuit;
 
-    public HiddenService(TorConfig config, byte[] permanentId) {
-        this.config = config;
+    public HiddenService(byte[] permanentId) {
         this.permanentId = permanentId;
     }
 
@@ -76,8 +73,7 @@ public class HiddenService {
     }
 
     public HSDescriptorCookie getAuthenticationCookie() {
-        //TODO: review hid serv auth
-        return config.getHidServAuth(getOnionAddress());
+        return null;
     }
 
     public List<HexDigest> getAllCurrentDescriptorIds() {

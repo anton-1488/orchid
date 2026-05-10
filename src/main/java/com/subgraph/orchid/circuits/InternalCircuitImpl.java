@@ -13,12 +13,12 @@ import java.util.List;
 import java.util.concurrent.TimeoutException;
 
 public class InternalCircuitImpl extends CircuitImpl implements InternalCircuit, DirectoryCircuit, HiddenServiceCircuit {
-    private final boolean ntorEnabled;
     private InternalType type;
+
     public InternalCircuitImpl(CircuitManagerImpl circuitManager, List<Router> prechosenPath) {
         super(circuitManager, prechosenPath);
         this.type = InternalType.UNUSED;
-        this.ntorEnabled = circuitManager.isNtorEnabled();
+        boolean ntorEnabled = circuitManager.isNtorEnabled();
     }
 
     protected InternalCircuitImpl(CircuitManagerImpl circuitManager) {

@@ -58,7 +58,6 @@ public class PendingExitStreams {
         }
     }
 
-
     public synchronized List<StreamExitRequest> getUnreservedPendingRequests() {
         List<StreamExitRequest> result = new ArrayList<>();
         for (StreamExitRequest request : pendingRequests) {

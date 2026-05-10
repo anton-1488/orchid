@@ -18,11 +18,12 @@ import java.nio.file.Path;
 import java.util.List;
 
 public class DirectoryStoreFile implements AutoCloseable {
-    private final static ByteBuffer EMPTY_BUFFER = ByteBuffer.allocate(0);
     private static final Logger log = LoggerFactory.getLogger(DirectoryStoreFile.class);
+    private final static ByteBuffer EMPTY_BUFFER = ByteBuffer.allocate(0);
 
     private final TorConfig config;
     private final String cacheFilename;
+
     private RandomAccessFile openFile;
     private boolean openFileFailed;
     private boolean directoryCreationFailed;

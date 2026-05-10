@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.Objects;
 
 /**
  * This class represents both digests and fingerprints that appear in directory
@@ -82,10 +83,6 @@ public class HexDigest {
         return digestBytes.clone();
     }
 
-    public String toString() {
-        return HEX.formatHex(digestBytes);
-    }
-
     /**
      * Return a spaced fingerprint representation of this HexDigest.
      * <p>
@@ -113,12 +110,20 @@ public class HexDigest {
         }
     }
 
+    @Override
     public boolean equals(Object o) {
-        if (!(o instanceof HexDigest other)) return false;
-        return Arrays.equals(other.digestBytes, this.digestBytes);
+        if (o == null || getClass() != o.getClass()) return false;
+        HexDigest hexDigest = (HexDigest) o;
+        return Objects.deepEquals(digestBytes, hexDigest.digestBytes);
     }
 
+    @Override
     public int hashCode() {
         return Arrays.hashCode(digestBytes);
+    }
+
+    @Override
+    public @NotNull String toString() {
+        return HEX.formatHex(digestBytes);
     }
 }

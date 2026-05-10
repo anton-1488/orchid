@@ -19,7 +19,7 @@ public class MicrodescriptorFetcher extends DocumentFetcher<RouterMicrodescripto
     }
 
     @Override
-    TorRequest getRequest() {
+    public TorRequest getRequest() {
         return TorRequest.get("/tor/micro/d/" + fingerprintsToRequestString());
     }
 

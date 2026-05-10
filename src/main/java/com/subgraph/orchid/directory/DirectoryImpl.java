@@ -273,7 +273,7 @@ public class DirectoryImpl implements Directory {
     }
 
     @Override
-    public synchronized void addConsensusDocument(ConsensusDocument consensus, boolean fromCache) {
+    public synchronized void addConsensusDocument(@NotNull ConsensusDocument consensus, boolean fromCache) {
         if (consensus.equals(currentConsensus)) {
             return;
         }

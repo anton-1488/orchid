@@ -3,7 +3,6 @@ package com.subgraph.orchid.hiddenservice;
 import com.subgraph.orchid.Stream;
 import com.subgraph.orchid.circuits.CircuitManagerImpl;
 import com.subgraph.orchid.circuits.HiddenServiceCircuit;
-import com.subgraph.orchid.config.TorConfig;
 import com.subgraph.orchid.directory.Directory;
 import com.subgraph.orchid.exceptions.OpenFailedException;
 import com.subgraph.orchid.exceptions.StreamConnectFailedException;
@@ -25,13 +24,11 @@ public class HiddenServiceManager {
     private static final Logger log = LoggerFactory.getLogger(HiddenServiceManager.class);
 
     private final Map<String, HiddenService> hiddenServices = new ConcurrentHashMap<>();
-    private final TorConfig config;
     private final Directory directory;
     private final HSDirectories hsDirectories;
     private final CircuitManagerImpl circuitManager;
 
-    public HiddenServiceManager(TorConfig config, Directory directory, CircuitManagerImpl circuitManager) {
-        this.config = config;
+    public HiddenServiceManager(Directory directory, CircuitManagerImpl circuitManager) {
         this.directory = directory;
         this.hsDirectories = new HSDirectories(directory);
         this.circuitManager = circuitManager;
@@ -98,7 +95,7 @@ public class HiddenServiceManager {
     private @NotNull HiddenService createHiddenServiceFor(String key) throws OpenFailedException {
         try {
             byte[] decoded = HiddenService.decodeOnion(key);
-            return new HiddenService(config, decoded);
+            return new HiddenService(decoded);
         } catch (TorException e) {
             throw new OpenFailedException("Failed to decode onion address hidden service" + " : " + e.getMessage());
         }

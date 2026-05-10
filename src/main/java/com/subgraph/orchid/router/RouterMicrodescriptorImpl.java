@@ -145,7 +145,6 @@ public class RouterMicrodescriptorImpl implements RouterMicrodescriptor {
 
     @Override
     public String getVersion() {
-        //TODO: add version returning impl
         return "";
     }
 

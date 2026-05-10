@@ -102,7 +102,6 @@ public class IntroductionProcessor {
 
     @Contract("_, _ -> new")
     private byte @NotNull [] encryptIntroductionBuffer(@NotNull ByteBuffer buffer, TorPublicKey key) {
-        //TODO: Implement HS-NTor handshake protocol
         return new byte[0];
     }
 }

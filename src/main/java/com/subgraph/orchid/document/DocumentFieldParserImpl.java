@@ -17,7 +17,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -40,6 +39,7 @@ public class DocumentFieldParserImpl implements DocumentFieldParser {
     private List<String> currentItems;
     private int currentItemsPosition;
     private boolean recognizeOpt;
+
     /* If a line begins with this string do not include it in the current signature. */
     private String signatureIgnoreToken;
     private boolean isProcessingSignedEntity = false;
@@ -108,6 +108,16 @@ public class DocumentFieldParserImpl implements DocumentFieldParser {
     @Override
     public int parseInteger(String item) {
         return Integer.parseInt(item);
+    }
+
+    @Override
+    public boolean parseBoolean(String item) {
+        return Boolean.parseBoolean(item);
+    }
+
+    @Override
+    public boolean parseBoolean() {
+        return parseBoolean(getItem());
     }
 
     @Override

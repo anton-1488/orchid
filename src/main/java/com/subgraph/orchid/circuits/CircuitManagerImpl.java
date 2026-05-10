@@ -42,6 +42,7 @@ public class CircuitManagerImpl implements CircuitManager {
     private volatile boolean isBuilding = false;
     private int requestedInternalCircuitCount = 0;
     private int pendingInternalCircuitCount = 0;
+
     public CircuitManagerImpl(TorConfig config, DirectoryDownloaderImpl directoryDownloader, Directory directory, ConnectionCache connectionCache, TorInitializationTracker initializationTracker) {
         this.directory = directory;
         this.connectionCache = connectionCache;
@@ -52,7 +53,7 @@ public class CircuitManagerImpl implements CircuitManager {
         this.pendingExitStreams = new PendingExitStreams();
         this.circuitCreationTask = new CircuitCreationTask(directory, connectionCache, pathChooser, this, initializationTracker);
         this.initializationTracker = initializationTracker;
-        this.hiddenServiceManager = new HiddenServiceManager(config, directory, this);
+        this.hiddenServiceManager = new HiddenServiceManager(directory, this);
         directoryDownloader.setCircuitManager(this);
     }
 

@@ -15,10 +15,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- *
  * Main interface for accessing directory information and interacting
  * with directory authorities and caches.
- *
  */
 public interface Directory extends AutoCloseable {
     boolean haveMinimumRouterInfo();

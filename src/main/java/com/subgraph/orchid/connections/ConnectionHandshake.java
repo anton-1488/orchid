@@ -12,6 +12,7 @@ import com.subgraph.orchid.crypto.TorPublicKey;
 import com.subgraph.orchid.exceptions.ConnectionHandshakeException;
 import com.subgraph.orchid.exceptions.ConnectionIOException;
 import com.subgraph.orchid.router.Router;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,7 +41,8 @@ public abstract class ConnectionHandshake {
         this.remoteVersions = new ArrayList<>();
     }
 
-    public static ConnectionHandshake createHandshake(TorConfig config, ConnectionImpl connection, SSLSocket socket) {
+    @Contract("_, _, _ -> new")
+    public static @NotNull ConnectionHandshake createHandshake(TorConfig config, ConnectionImpl connection, SSLSocket socket) {
         return new ConnectionHandshakeV3(connection, socket); // Temp impl
     }
 
@@ -54,7 +56,7 @@ public abstract class ConnectionHandshake {
         return myAddress;
     }
 
-    protected Cell expectCell(CellCommand... expectedTypes) throws ConnectionHandshakeException {
+    protected Cell expectCell(CellCommand @NotNull ... expectedTypes) throws ConnectionHandshakeException {
         try {
             Cell c = connection.readConnectionControlCell();
             for (CellCommand type : expectedTypes) {
@@ -68,7 +70,7 @@ public abstract class ConnectionHandshake {
         }
     }
 
-    protected void sendVersions(short... versions) throws ConnectionIOException {
+    protected void sendVersions(short @NotNull ... versions) throws ConnectionIOException {
         Cell cell = new CellImpl(0, CellCommand.VERSIONS, versions.length * 2);
         CellWriter writer = cell.getCellWriter();
         for (short v : versions) {
@@ -93,11 +95,11 @@ public abstract class ConnectionHandshake {
         connection.sendCell(cell);
     }
 
-    private void putTimestamp(Cell cell) {
+    private void putTimestamp(@NotNull Cell cell) {
         cell.getCellWriter().putInt((int) Instant.now().getEpochSecond());
     }
 
-    private void putIPv4Address(Cell cell, InetAddress address) {
+    private void putIPv4Address(@NotNull Cell cell, @NotNull InetAddress address) {
         byte[] data = address.getAddress();
         CellWriter writer = cell.getCellWriter();
         writer.putByte(AddressType.IPv4.getByteValue());
@@ -105,7 +107,7 @@ public abstract class ConnectionHandshake {
         writer.putByteArray(data);
     }
 
-    private void putMyAddresses(Cell cell) {
+    private void putMyAddresses(@NotNull Cell cell) {
         try {
             cell.getCellWriter().putByte((byte) 1);
             putIPv4Address(cell, InetAddress.getByName("0.0.0.0"));
@@ -130,7 +132,7 @@ public abstract class ConnectionHandshake {
         }
     }
 
-    private @NotNull InetAddress readAddress(CellReader cell) throws UnknownHostException {
+    private @NotNull InetAddress readAddress(@NotNull CellReader cell) throws UnknownHostException {
         AddressType type = AddressType.fromValue(cell.getByte());
         int len = cell.getByte();
 

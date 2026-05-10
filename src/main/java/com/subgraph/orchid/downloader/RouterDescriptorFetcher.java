@@ -19,7 +19,7 @@ public class RouterDescriptorFetcher extends DocumentFetcher<RouterDescriptor> {
     }
 
     @Override
-    TorRequest getRequest() {
+    public TorRequest getRequest() {
         return TorRequest.get("/tor/server/d/" + fingerprintsToRequestString());
     }
 
@@ -39,7 +39,7 @@ public class RouterDescriptorFetcher extends DocumentFetcher<RouterDescriptor> {
     }
 
     @Override
-    DocumentParser<RouterDescriptor> createParser(ByteBuffer response) {
+    public DocumentParser<RouterDescriptor> createParser(ByteBuffer response) {
         return PARSER_FACTORY.createRouterDescriptorParser(response, true);
     }
 }

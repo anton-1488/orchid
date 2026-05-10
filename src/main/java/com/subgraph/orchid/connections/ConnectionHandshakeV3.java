@@ -81,8 +81,7 @@ public class ConnectionHandshakeV3 extends ConnectionHandshake {
             throw new ConnectionHandshakeException("Missing certificates");
         }
 
-        // Verify identity key
-        verifyIdentityKey(identityCertificate.getPublicKey());
+        verifyIdentityKey(identityCertificate.getPublicKey()); // Verify identity key
 
         // Verify certificate chain
         try {

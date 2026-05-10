@@ -18,6 +18,7 @@ public class CircuitNodeChooser {
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(CircuitNodeChooser.class);
     private final Directory directory;
     private final TorConfigNodeFilter configNodeFilter;
+
     public CircuitNodeChooser(TorConfig config, Directory directory) {
         this.directory = directory;
         this.configNodeFilter = new TorConfigNodeFilter(config);

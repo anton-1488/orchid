@@ -42,15 +42,14 @@ public class StateFile {
         return dateFormat.format(date);
     }
 
-    public GuardEntry createGuardEntryFor(Router router) {
+    /**
+     * "Choose expiry time smudged over the last month."
+     * See add_an_entry_guard() in entrynodes.c
+     */
+    public GuardEntry createGuardEntryFor(@NotNull Router router) {
         GuardEntryImpl entry = new GuardEntryImpl(directory, this, router.getNickname(), router.getIdentityHash().toString());
         String version = Tor.TOR_IMPLEMENTATION + "-" + Tor.TOR_VERSION;
         entry.setVersion(version);
-        /*
-         * "Choose expiry time smudged over the last month."
-         *
-         * See add_an_entry_guard() in entrynodes.c
-         */
         long createTime = Instant.now().toEpochMilli() - (TorRandom.nextInt(3600 * 24 * 30) * 1000L);
         entry.setCreatedTime(Instant.ofEpochMilli(createTime));
         return entry;

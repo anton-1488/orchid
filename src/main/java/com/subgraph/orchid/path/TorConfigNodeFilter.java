@@ -22,7 +22,7 @@ public class TorConfigNodeFilter {
 
     private final Map<String, ConfigNodeFilter> filters;
 
-    TorConfigNodeFilter(TorConfig config) {
+    public TorConfigNodeFilter(@NotNull TorConfig config) {
         this.filters = new HashMap<>();
         addFilter(filters, EXCLUDE_NODES_FILTER, config.excludeNodes());
         addFilter(filters, EXCLUDE_EXIT_NODES_FILTER, config.excludeExitNodes());

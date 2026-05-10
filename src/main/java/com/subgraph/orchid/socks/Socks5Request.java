@@ -21,7 +21,7 @@ public class Socks5Request extends SocksRequest {
     private byte[] addressBytes = new byte[0];
     private byte[] portBytes = new byte[0];
 
-    Socks5Request(TorConfig config, Socket socket) {
+    public Socks5Request(TorConfig config, Socket socket) {
         super(config, socket);
     }
 

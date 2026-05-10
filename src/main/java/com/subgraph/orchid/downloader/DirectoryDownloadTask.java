@@ -40,7 +40,7 @@ public class DirectoryDownloadTask implements Runnable {
     private ConsensusDocument currentConsensus;
     private Instant consensusDownloadTime;
 
-    DirectoryDownloadTask(TorConfig config, Directory directory, DirectoryDownloader downloader) {
+    public DirectoryDownloadTask(TorConfig config, Directory directory, DirectoryDownloader downloader) {
         this.config = config;
         this.directory = directory;
         this.downloader = downloader;

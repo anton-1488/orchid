@@ -16,6 +16,7 @@ public class CircuitNodeCryptoState {
     private final TorMessageDigest backwardDigest;
     private final TorStreamCipher forwardCipher;
     private final TorStreamCipher backwardCipher;
+
     private CircuitNodeCryptoState(byte[] keyMaterial, byte[] verifyDigest) {
         checksumDigest = HexDigest.createFromDigestBytes(verifyDigest);
         int offset = 0;

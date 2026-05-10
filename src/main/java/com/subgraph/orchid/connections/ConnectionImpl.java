@@ -152,6 +152,7 @@ public class ConnectionImpl implements Connection {
         return new InetSocketAddress(address, router.getOnionPort());
     }
 
+    @Override
     public synchronized void sendCell(Cell cell) throws ConnectionIOException {
         if (!socket.isConnected()) {
             throw new ConnectionIOException("Cannot send cell because connection is not connected");
@@ -265,11 +266,13 @@ public class ConnectionImpl implements Connection {
         return System.currentTimeMillis() - lastActivity.get();
     }
 
-    public void removeCircuit(Circuit circuit) {
+    @Override
+    public void removeCircuit(@NotNull Circuit circuit) {
         circuitMap.remove(circuit.getCircuitId());
     }
 
-    public String toString() {
-        return "!" + router.getNickname() + "!";
+    @Override
+    public @NotNull String toString() {
+        return router.getNickname();
     }
 }

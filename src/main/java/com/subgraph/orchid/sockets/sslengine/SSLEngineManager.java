@@ -34,7 +34,7 @@ public class SSLEngineManager {
     private boolean handshakeStarted = false;
     private volatile boolean closed = false;
 
-    SSLEngineManager(@NotNull SSLEngine engine, HandshakeCallbackHandler handshakeCallback, InputStream input, OutputStream output) {
+    public SSLEngineManager(@NotNull SSLEngine engine, HandshakeCallbackHandler handshakeCallback, InputStream input, OutputStream output) {
         this.engine = engine;
         this.handshakeCallback = handshakeCallback;
         this.input = input;

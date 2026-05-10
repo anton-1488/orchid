@@ -16,7 +16,6 @@ public record TorRequest(URI path, String method, Map<String, String> headers, S
     static {
         DEFAULT_HEADERS.put("User-Agent", "Orchid/2.0");
         DEFAULT_HEADERS.put("Accept", "*/*");
-        DEFAULT_HEADERS.put("Accept-Encodings", "gzip, deflate");
     }
 
     public TorRequest {

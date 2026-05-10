@@ -10,9 +10,11 @@ public class PortRange {
     public final static PortRange ALL_PORTS = new PortRange(1, MAX_PORT);
     private final int portStart;
     private final int portEnd;
+
     private PortRange(int portValue) {
         this(portValue, portValue);
     }
+
     private PortRange(int start, int end) {
         if (!isValidRange(start, end)) {
             throw new TorException("Invalid port range: " + start + "-" + end);

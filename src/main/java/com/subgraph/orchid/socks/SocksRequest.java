@@ -63,7 +63,6 @@ public abstract class SocksRequest {
         port = ((data[0] & 0xFF) << 8) | (data[1] & 0xFF);
     }
 
-    // ByteBuffer-based I/O
     protected int readByte() throws SocksRequestException {
         ByteBuffer buf = ByteBuffer.allocate(1);
         try {

@@ -13,6 +13,7 @@ public class Network {
     private final InetAddress network;
     private final int maskValue;
     private final String originalString;
+
     private Network(InetAddress network, int bits, String originalString) {
         this.network = network;
         this.maskValue = createMask(bits);

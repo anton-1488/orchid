@@ -20,7 +20,7 @@ public class SocksClientTask implements Runnable {
     private final Socket socket;
     private final CircuitManager circuitManager;
 
-    SocksClientTask(TorConfig config, Socket socket, CircuitManager circuitManager) {
+    public SocksClientTask(TorConfig config, Socket socket, CircuitManager circuitManager) {
         this.config = config;
         this.socket = socket;
         this.circuitManager = circuitManager;

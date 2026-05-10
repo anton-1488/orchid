@@ -17,6 +17,7 @@ public class CircuitNodeImpl implements CircuitNode {
     private final Object windowLock = new Object();
     private final AtomicInteger packageWindow = new AtomicInteger(CIRCWINDOW_START);
     private final AtomicInteger deliverWindow = new AtomicInteger(CIRCWINDOW_START);
+
     private CircuitNodeImpl(Router router, CircuitNode previous, CircuitNodeCryptoState cryptoState) {
         previousNode = previous;
         this.router = router;

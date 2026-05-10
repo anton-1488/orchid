@@ -37,13 +37,13 @@ public class KeyCertificateParser implements DocumentParser<KeyCertificate> {
         };
     }
 
+    /**
+     * dirspec.txt (1.2)
+     * When interpreting a Document, software MUST ignore any KeywordLine that
+     * starts with a keyword it doesn't recognize;
+     */
     private void processKeywordLine() {
         KeyCertificateKeyword keyword = KeyCertificateKeyword.findKeyword(fieldParser.getCurrentKeyword());
-        /*
-         * dirspec.txt (1.2)
-         * When interpreting a Document, software MUST ignore any KeywordLine that
-         * starts with a keyword it doesn't recognize;
-         */
         if (!keyword.equals(KeyCertificateKeyword.UNKNOWN_KEYWORD)) {
             processKeyword(keyword);
         }

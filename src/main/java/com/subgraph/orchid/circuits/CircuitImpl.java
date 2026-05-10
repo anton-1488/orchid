@@ -20,7 +20,6 @@ import java.util.List;
 
 /**
  * This class represents an established circuit through the Tor network.
- *
  */
 public abstract class CircuitImpl implements Circuit {
     protected final List<Router> prechosenPath;
@@ -32,6 +31,7 @@ public abstract class CircuitImpl implements Circuit {
     protected CircuitImpl(CircuitManagerImpl circuitManager) {
         this(circuitManager, null);
     }
+
     protected CircuitImpl(CircuitManagerImpl circuitManager, List<Router> prechosenPath) {
         nodeList = new ArrayList<>();
         this.circuitManager = circuitManager;
@@ -64,7 +64,7 @@ public abstract class CircuitImpl implements Circuit {
         return new InternalCircuitImpl(circuitManager, prechosenPath);
     }
 
-    List<Router> choosePath(CircuitPathChooser pathChooser) throws InterruptedException, PathSelectionFailedException {
+    public List<Router> choosePath(CircuitPathChooser pathChooser) throws InterruptedException, PathSelectionFailedException {
         if (prechosenPath != null) {
             return new ArrayList<>(prechosenPath);
         } else {

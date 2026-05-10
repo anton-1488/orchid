@@ -12,6 +12,11 @@ public abstract class ConsensusDocumentSectionParser {
         this.document = document;
     }
 
+    /**
+     * dirspec.txt (1.2)
+     * When interpreting a Document, software MUST ignore any KeywordLine that
+     * starts with a keyword it doesn't recognize;
+     */
     public DocumentSection parseKeywordLine() {
         String keywordString = fieldParser.getCurrentKeyword();
         if (getNextStateKeyword() != null && getNextStateKeyword().equals(keywordString)) {
@@ -19,11 +24,6 @@ public abstract class ConsensusDocumentSectionParser {
         }
 
         DocumentKeyword keyword = DocumentKeyword.findKeyword(keywordString, getSection());
-        /*
-         * dirspec.txt (1.2)
-         * When interpreting a Document, software MUST ignore any KeywordLine that
-         * starts with a keyword it doesn't recognize;
-         */
         if (!keyword.equals(DocumentKeyword.UNKNOWN_KEYWORD)) {
             parseLine(keyword);
         }

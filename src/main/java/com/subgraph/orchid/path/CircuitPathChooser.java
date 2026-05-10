@@ -19,6 +19,7 @@ public class CircuitPathChooser {
     private final CircuitNodeChooser nodeChooser;
     private EntryGuards entryGuards;
     private boolean useEntryGuards;
+
     private CircuitPathChooser(TorConfig config, Directory directory, CircuitNodeChooser nodeChooser) {
         this.directory = directory;
         this.nodeChooser = nodeChooser;

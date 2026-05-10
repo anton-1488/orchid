@@ -74,7 +74,7 @@ public class ExitCircuitImpl extends CircuitImpl implements ExitCircuit {
     }
 
     @Override
-    protected List<Router> choosePathForCircuit(CircuitPathChooser pathChooser) throws PathSelectionFailedException {
+    protected List<Router> choosePathForCircuit(@NotNull CircuitPathChooser pathChooser) throws PathSelectionFailedException {
         return pathChooser.choosePathWithExit(exitRouter);
     }
 }

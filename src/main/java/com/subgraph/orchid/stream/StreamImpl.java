@@ -29,12 +29,10 @@ public class StreamImpl implements Stream {
 
     private final int streamId;
     private final boolean autoclose;
-
     private final CircuitImpl circuit;
     private final CircuitNode targetNode;
     private final TorInputStream inputStream;
     private final TorOutputStream outputStream;
-
     private final Semaphore packageWindowSemaphore = new Semaphore(STREAMWINDOW_START);
     private final CompletableFuture<Void> connectFuture = new CompletableFuture<>();
 

@@ -23,10 +23,11 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class CircuitCreationTask implements Runnable {
+    private static final Logger log = LoggerFactory.getLogger(CircuitCreationTask.class);
+
     private static final Executor executor = Globals.VIRTUAL_EXECUTOR;
     private static final int MAX_CIRCUIT_DIRTINESS = 300; // seconds
     private static final int MAX_PENDING_CIRCUITS = 4;
-    private static final Logger log = LoggerFactory.getLogger(CircuitCreationTask.class);
 
     private final Directory directory;
     private final ConnectionCache connectionCache;

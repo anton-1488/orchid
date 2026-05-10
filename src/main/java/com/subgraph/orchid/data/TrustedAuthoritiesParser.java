@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 public class TrustedAuthoritiesParser {
     private static final Logger log = LoggerFactory.getLogger(TrustedAuthoritiesParser.class);
-    private static final String DIR_SERVERS_PATH = "/data/directory-servers.list";
+    private static final String DIR_SERVERS_PATH = "/data/directory-servers-old.list";
 
     private TrustedAuthoritiesParser() {
     }

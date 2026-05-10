@@ -8,11 +8,17 @@ import com.subgraph.orchid.data.HexDigest;
 import com.subgraph.orchid.directory.Directory;
 import com.subgraph.orchid.directory.DirectoryDownloader;
 import com.subgraph.orchid.document.ConsensusDocument;
+import com.subgraph.orchid.document.DocumentParserFactoryImpl;
+import com.subgraph.orchid.downloader.request.TorHttpClient;
+import com.subgraph.orchid.downloader.request.TorRequest;
 import com.subgraph.orchid.exceptions.DirectoryRequestFailedException;
+import com.subgraph.orchid.parsing.DocumentParser;
+import com.subgraph.orchid.parsing.DocumentParsingResult;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
@@ -60,12 +66,53 @@ public class DirectoryDownloadTask implements Runnable {
     public void run() {
         directory.loadFromStore();
         directory.waitUntilLoaded();
+        if (directory.getCurrentConsensusDocument() == null) {
+            log.info("No cached consensus, trying fallback HTTP download...");
+            if (tryDownloadConsensusViaFallback()) {
+                log.info("Fallback consensus download succeeded");
+            } else {
+                log.warn("Fallback consensus download failed, will retry via directory circuit later");
+            }
+        }
         setCurrentConsensus(directory.getCurrentConsensusDocument());
         scheduledExecutor.scheduleAtFixedRate(() -> {
             checkCertificates();
             checkConsensus();
             checkDescriptors();
         }, 0, 5000, TimeUnit.SECONDS);
+    }
+
+
+    private boolean tryDownloadConsensusViaFallback() {
+        List<String> urls = List.of(
+                "http://128.31.0.39:9131/tor/status-vote/current/consensus.z",
+                "http://86.59.21.38:80/tor/status-vote/current/consensus.z",
+                "http://193.23.244.244:80/tor/status-vote/current/consensus.z"
+        );
+
+        for (String url : urls) {
+            try {
+                ByteBuffer data = TorHttpClient.sendGetRequest(TorRequest.get(url), true);
+                if (!data.hasRemaining()) continue;
+
+                DocumentParser<ConsensusDocument> parser = new DocumentParserFactoryImpl().createConsensusDocumentParser(data);
+                DocumentParsingResult<ConsensusDocument> result = parser.parse();
+                if (result.isOkay()) {
+                    ConsensusDocument doc = result.getDocument();
+                    if (doc != null) {
+                        log.info("Consensus downloaded via fallback HTTP from {}", url);
+                        directory.addConsensusDocument(doc, false);
+                        setCurrentConsensus(doc);
+                        return true;
+                    }
+                } else {
+                    log.warn("Parsing failed for consensus from {}: {}", url, result.getMessage());
+                }
+            } catch (Exception e) {
+                log.warn("Fallback consensus download failed from {}: {}", url, e.getMessage());
+            }
+        }
+        return false;
     }
 
     private void checkCertificates() {

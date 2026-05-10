@@ -1,96 +1,97 @@
 package com.subgraph.orchid.hiddenservice;
 
-import com.subgraph.orchid.cells.Cell;
 import com.subgraph.orchid.cells.RelayCell;
+import com.subgraph.orchid.cells.enums.RelayCellCommand;
+import com.subgraph.orchid.cells.io.CellReader;
+import com.subgraph.orchid.cells.io.CellWriter;
 import com.subgraph.orchid.circuits.CircuitNodeCryptoState;
 import com.subgraph.orchid.circuits.CircuitNodeImpl;
 import com.subgraph.orchid.circuits.HiddenServiceCircuit;
 import com.subgraph.orchid.circuits.InternalCircuit;
 import com.subgraph.orchid.crypto.TorMessageDigest;
+import com.subgraph.orchid.crypto.TorNTorKeyAgreement;
 import com.subgraph.orchid.crypto.TorRandom;
-import com.subgraph.orchid.crypto.TorTapKeyAgreement;
 import com.subgraph.orchid.data.HexDigest;
 import com.subgraph.orchid.router.Router;
+import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.math.BigInteger;
-import java.util.logging.Logger;
 
 public class RendezvousProcessor {
-    private final static Logger logger = Logger.getLogger(RendezvousProcessor.class.getName());
-
     private final static int RENDEZVOUS_COOKIE_LEN = 20;
-    private final static TorRandom random = new TorRandom();
+    private static final Logger log = LoggerFactory.getLogger(RendezvousProcessor.class);
 
     private final InternalCircuit circuit;
     private final byte[] cookie;
 
     protected RendezvousProcessor(InternalCircuit circuit) {
         this.circuit = circuit;
-        this.cookie = random.getBytes(RENDEZVOUS_COOKIE_LEN);
+        this.cookie = TorRandom.getBytes(RENDEZVOUS_COOKIE_LEN);
     }
 
-    boolean establishRendezvous() {
-        final RelayCell cell = circuit.createRelayCell(RelayCell.RELAY_COMMAND_ESTABLISH_RENDEZVOUS, 0, circuit.getFinalCircuitNode());
-        cell.putByteArray(cookie);
+    public boolean establishRendezvous() {
+        RelayCell cell = circuit.createRelayCell(RelayCellCommand.ESTABLISH_RENDEZVOUS, 0, circuit.getFinalCircuitNode());
+        CellWriter writer = cell.getCellWriter();
+        writer.putByteArray(cookie);
         circuit.sendRelayCell(cell);
-        final RelayCell response = circuit.receiveRelayCell();
+
+        RelayCell response = circuit.receiveRelayCell();
         if (response == null) {
-            logger.info("Timeout waiting for Rendezvous establish response");
+            log.info("Timeout waiting for Rendezvous establish response");
             return false;
-        } else if (response.getRelayCommand() != RelayCell.RELAY_COMMAND_RENDEZVOUS_ESTABLISHED) {
-            logger.info("Response received from Rendezvous establish was not expected acknowledgement, Relay Command: " + response.getRelayCommand());
+        } else if (response.getRelayCommand() != RelayCellCommand.RENDEZVOUS_ESTABLISHED) {
+            log.info("Response received from Rendezvous establish was not expected acknowledgement, Relay Command: {}", response.getRelayCommand());
             return false;
         } else {
             return true;
         }
     }
 
-    HiddenServiceCircuit processRendezvous2(TorTapKeyAgreement kex) {
-        final RelayCell cell = circuit.receiveRelayCell();
+    public HiddenServiceCircuit processRendezvous2(TorNTorKeyAgreement agreement) {
+        RelayCell cell = circuit.receiveRelayCell();
         if (cell == null) {
-            logger.info("Timeout waiting for RENDEZVOUS2");
+            log.info("Timeout waiting for RENDEZVOUS2");
             return null;
-        } else if (cell.getRelayCommand() != RelayCell.RELAY_COMMAND_RENDEZVOUS2) {
-            logger.info("Unexpected Relay cell type received while waiting for RENDEZVOUS2: " + cell.getRelayCommand());
-            return null;
-        }
-        final BigInteger peerPublic = readPeerPublic(cell);
-        final HexDigest handshakeDigest = readHandshakeDigest(cell);
-        if (peerPublic == null || handshakeDigest == null) {
+        } else if (cell.getRelayCommand() != RelayCellCommand.RENDEZVOUS2) {
+            log.warn("Unexpected Relay cell type received while waiting for RENDEZVOUS2: {}", cell.getRelayCommand());
             return null;
         }
-        final byte[] verifyHash = new byte[TorMessageDigest.TOR_DIGEST_SIZE];
-        final byte[] keyMaterial = new byte[CircuitNodeCryptoState.KEY_MATERIAL_SIZE];
-        if (!kex.deriveKeysFromDHPublicAndHash(peerPublic, handshakeDigest.getRawBytes(), keyMaterial, verifyHash)) {
-            logger.info("Error deriving session keys while extending to hidden service");
+
+        BigInteger peerPublic = readPeerPublic(cell.getCellReader());
+        HexDigest handshakeDigest = readHandshakeDigest(cell.getCellReader());
+        if (handshakeDigest == null) {
             return null;
         }
+
+        byte[] verifyHash = new byte[TorMessageDigest.TOR_DIGEST_SIZE];
+        byte[] keyMaterial = new byte[CircuitNodeCryptoState.KEY_MATERIAL_SIZE];
+        if (!agreement.deriveKeysFromHandshakeResponse(handshakeDigest.getRawBytes(), keyMaterial, verifyHash)) {
+            log.warn("Error deriving session keys while extending to hidden service");
+            return null;
+        }
+
         return circuit.connectHiddenService(CircuitNodeImpl.createAnonymous(circuit.getFinalCircuitNode(), keyMaterial, verifyHash));
     }
 
-    private BigInteger readPeerPublic(Cell cell) {
-        final byte[] dhPublic = new byte[TorTapKeyAgreement.DH_LEN];
+    private @NotNull BigInteger readPeerPublic(@NotNull CellReader cell) {
+        byte[] dhPublic = new byte[TorNTorKeyAgreement.CURVE25519_PUBKEY_LEN];
         cell.getByteArray(dhPublic);
-        final BigInteger peerPublic = new BigInteger(1, dhPublic);
-        if (!TorTapKeyAgreement.isValidPublicValue(peerPublic)) {
-            logger.warning("Illegal DH public value received: " + peerPublic);
-            return null;
-        }
-        return peerPublic;
+        return new BigInteger(1, dhPublic);
     }
 
-    HexDigest readHandshakeDigest(Cell cell) {
-        final byte[] digestBytes = new byte[TorMessageDigest.TOR_DIGEST_SIZE];
+    public HexDigest readHandshakeDigest(@NotNull CellReader cell) {
+        byte[] digestBytes = new byte[TorMessageDigest.TOR_DIGEST_SIZE];
         cell.getByteArray(digestBytes);
         return HexDigest.createFromDigestBytes(digestBytes);
     }
 
-
-    byte[] getCookie() {
+    public byte[] getCookie() {
         return cookie;
     }
 
-    Router getRendezvousRouter() {
+    public Router getRendezvousRouter() {
         return circuit.getFinalCircuitNode().getRouter();
     }
 }

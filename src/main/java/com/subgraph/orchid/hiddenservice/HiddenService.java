@@ -3,43 +3,47 @@ package com.subgraph.orchid.hiddenservice;
 import com.subgraph.orchid.circuits.HiddenServiceCircuit;
 import com.subgraph.orchid.config.TorConfig;
 import com.subgraph.orchid.crypto.TorMessageDigest;
-import com.subgraph.orchid.data.Base32;
 import com.subgraph.orchid.data.HexDigest;
 import com.subgraph.orchid.hiddenservice.HSDescriptorCookie.CookieType;
+import org.bouncycastle.util.encoders.Base32;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 public class HiddenService {
-
     private final TorConfig config;
     private final byte[] permanentId;
 
     private HSDescriptor descriptor;
     private HiddenServiceCircuit circuit;
 
-    HiddenService(TorConfig config, byte[] permanentId) {
+    public HiddenService(TorConfig config, byte[] permanentId) {
         this.config = config;
         this.permanentId = permanentId;
     }
 
-    static byte[] decodeOnion(String onionAddress) {
-        final int idx = onionAddress.indexOf(".onion");
+    public static byte[] decodeOnion(@NotNull String onionAddress) {
+        int idx = onionAddress.indexOf(".onion");
         if (idx == -1) {
-            return Base32.base32Decode(onionAddress);
+            return Base32.decode(onionAddress);
         } else {
-            return Base32.base32Decode(onionAddress.substring(0, idx));
+            return Base32.decode(onionAddress.substring(0, idx));
         }
     }
 
-    static byte[] calculateTimePeriod(long currentTime, int idByte) {
-        final long t = (currentTime + (idByte * 86400L / 256)) / 86400L;
+    @Contract(pure = true)
+    public static byte @NotNull [] calculateTimePeriod(long currentTime, int idByte) {
+        long t = (currentTime + (idByte * 86400L / 256)) / 86400L;
         return toNetworkBytes(t);
     }
 
-    static byte[] toNetworkBytes(long value) {
-        final byte[] result = new byte[4];
+    @Contract(pure = true)
+    public static byte @NotNull [] toNetworkBytes(long value) {
+        byte[] result = new byte[4];
         for (int i = 3; i >= 0; i--) {
             result[i] = (byte) (value & 0xFF);
             value >>= 8;
@@ -47,92 +51,75 @@ public class HiddenService {
         return result;
     }
 
-    String getOnionAddressForLogging() {
-        if (config.getSafeLogging()) {
-            return "[scrubbed]";
-        } else {
-            return getOnionAddress();
-        }
+    public String getOnionAddress() {
+        return Base32.toBase32String(permanentId) + ".onion";
     }
 
-    String getOnionAddress() {
-        return Base32.base32Encode(permanentId) + ".onion";
-    }
-
-    boolean hasCurrentDescriptor() {
+    public boolean hasCurrentDescriptor() {
         return (descriptor != null && !descriptor.isExpired());
     }
 
-    HSDescriptor getDescriptor() {
+    public HSDescriptor getDescriptor() {
         return descriptor;
     }
 
-    void setDescriptor(HSDescriptor descriptor) {
+    public void setDescriptor(HSDescriptor descriptor) {
         this.descriptor = descriptor;
     }
 
-    HiddenServiceCircuit getCircuit() {
+    public HiddenServiceCircuit getCircuit() {
         return circuit;
     }
 
-    void setCircuit(HiddenServiceCircuit circuit) {
+    public void setCircuit(HiddenServiceCircuit circuit) {
         this.circuit = circuit;
     }
 
-    HSDescriptorCookie getAuthenticationCookie() {
+    public HSDescriptorCookie getAuthenticationCookie() {
+        //TODO: review hid serv auth
         return config.getHidServAuth(getOnionAddress());
     }
 
-    List<HexDigest> getAllCurrentDescriptorIds() {
-        final List<HexDigest> ids = new ArrayList<HexDigest>();
+    public List<HexDigest> getAllCurrentDescriptorIds() {
+        List<HexDigest> ids = new ArrayList<>();
         ids.add(getCurrentDescriptorId(0));
         ids.add(getCurrentDescriptorId(1));
         return ids;
     }
 
-    HexDigest getCurrentDescriptorId(int replica) {
-        final TorMessageDigest digest = new TorMessageDigest();
+    public HexDigest getCurrentDescriptorId(int replica) {
+        TorMessageDigest digest = new TorMessageDigest();
         digest.update(permanentId);
         digest.update(getCurrentSecretId(replica));
         return digest.getHexDigest();
     }
 
-    byte[] getCurrentSecretId(int replica) {
-        final TorMessageDigest digest = new TorMessageDigest();
+    public byte[] getCurrentSecretId(int replica) {
+        TorMessageDigest digest = new TorMessageDigest();
         digest.update(getCurrentTimePeriod());
-        final HSDescriptorCookie cookie = getAuthenticationCookie();
-        if (cookie != null && cookie.getType() == CookieType.COOKIE_STEALTH) {
-            digest.update(cookie.getValue());
+        HSDescriptorCookie cookie = getAuthenticationCookie();
+        if (cookie != null && cookie.type() == CookieType.COOKIE_STEALTH) {
+            digest.update(cookie.value());
         }
         digest.update(new byte[]{(byte) replica});
         return digest.getDigestBytes();
     }
 
-    byte[] getCurrentTimePeriod() {
-        final long now = System.currentTimeMillis() / 1000;
-        final int idByte = permanentId[0] & 0xFF;
+    public byte[] getCurrentTimePeriod() {
+        long now = System.currentTimeMillis() / 1000;
+        int idByte = permanentId[0] & 0xFF;
         return calculateTimePeriod(now, idByte);
     }
 
     @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + Arrays.hashCode(permanentId);
-        return result;
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        HiddenService that = (HiddenService) o;
+        return Objects.deepEquals(permanentId, that.permanentId);
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj)
-            return true;
-        if (obj == null)
-            return false;
-        if (getClass() != obj.getClass())
-            return false;
-        HiddenService other = (HiddenService) obj;
-        if (!Arrays.equals(permanentId, other.permanentId))
-            return false;
-        return true;
+    public int hashCode() {
+        return Arrays.hashCode(permanentId);
     }
 }

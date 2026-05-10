@@ -41,4 +41,7 @@ public interface Stream extends AutoCloseable {
      * @return An {@link OutputStream} for sending data from on stream.
      */
     OutputStream getOutputStream();
+
+    @Override
+    void close();
 }

@@ -5,27 +5,24 @@ import com.subgraph.orchid.data.HexDigest;
 import com.subgraph.orchid.directory.Directory;
 import com.subgraph.orchid.document.ConsensusDocument;
 import com.subgraph.orchid.router.Router;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 public class HSDirectories {
     private final static int DIR_CLUSTER_SZ = 3;
     private final Directory directory;
-    private final TorRandom random;
+    private final List<Router> hsDirectories;
     private ConsensusDocument currentConsensus;
-    private List<Router> hsDirectories;
 
-    HSDirectories(Directory directory) {
+    public HSDirectories(Directory directory) {
         this.directory = directory;
-        this.hsDirectories = new ArrayList<Router>();
-        this.random = new TorRandom();
+        this.hsDirectories = new ArrayList<>();
     }
 
-    List<HSDescriptorDirectory> getDirectoriesForHiddenService(HiddenService hs) {
-        final List<HSDescriptorDirectory> dirs = new ArrayList<HSDescriptorDirectory>(2 * DIR_CLUSTER_SZ);
+    public List<HSDescriptorDirectory> getDirectoriesForHiddenService(@NotNull HiddenService hs) {
+        List<HSDescriptorDirectory> dirs = new ArrayList<>(2 * DIR_CLUSTER_SZ);
         for (HexDigest id : hs.getAllCurrentDescriptorIds()) {
             for (Router r : getDirectoriesForDescriptorId(id)) {
                 dirs.add(new HSDescriptorDirectory(id, r));
@@ -34,10 +31,10 @@ public class HSDirectories {
         return dirs;
     }
 
-    private List<Router> getDirectoriesForDescriptorId(HexDigest descriptorId) {
-        final String hexId = descriptorId.toString();
+    private @NotNull List<Router> getDirectoriesForDescriptorId(@NotNull HexDigest descriptorId) {
+        String hexId = descriptorId.toString();
         refreshFromDirectory();
-        final int idx = getIndexForDescriptorId(hexId);
+        int idx = getIndexForDescriptorId(hexId);
         return selectDirectoriesAtIndex(idx);
     }
 
@@ -56,14 +53,15 @@ public class HSDirectories {
         return r.getIdentityHash().toString();
     }
 
-    private List<Router> selectDirectoriesAtIndex(int idx) {
+    private @NotNull List<Router> selectDirectoriesAtIndex(int idx) {
         if (idx < 0 || idx >= hsDirectories.size()) {
             throw new IllegalArgumentException("idx = " + idx);
         }
         if (hsDirectories.size() < DIR_CLUSTER_SZ) {
             throw new IllegalStateException();
         }
-        final List<Router> dirs = new ArrayList<Router>(DIR_CLUSTER_SZ);
+
+        List<Router> dirs = new ArrayList<>(DIR_CLUSTER_SZ);
         for (int i = 0; i < DIR_CLUSTER_SZ; i++) {
             dirs.add(hsDirectories.get(idx));
             idx += 1;
@@ -74,7 +72,6 @@ public class HSDirectories {
         randomShuffle(dirs);
         return dirs;
     }
-
 
     private void refreshFromDirectory() {
         ConsensusDocument consensus = directory.getCurrentConsensusDocument();
@@ -89,18 +86,16 @@ public class HSDirectories {
             }
         }
 
-        Collections.sort(hsDirectories, new Comparator<Router>() {
-            public int compare(Router r1, Router r2) {
-                final String s1 = r1.getIdentityHash().toString();
-                final String s2 = r2.getIdentityHash().toString();
-                return s1.compareTo(s2);
-            }
+        hsDirectories.sort((r1, r2) -> {
+            final String s1 = r1.getIdentityHash().toString();
+            final String s2 = r2.getIdentityHash().toString();
+            return s1.compareTo(s2);
         });
     }
 
-    private void randomShuffle(List<Router> dirs) {
+    private void randomShuffle(@NotNull List<Router> dirs) {
         for (int i = 0; i < dirs.size(); i++) {
-            swap(dirs, i, random.nextInt(dirs.size()));
+            swap(dirs, i, TorRandom.nextInt(dirs.size()));
         }
     }
 

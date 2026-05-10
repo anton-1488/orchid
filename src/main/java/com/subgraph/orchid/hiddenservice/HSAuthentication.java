@@ -5,6 +5,8 @@ import com.subgraph.orchid.crypto.TorStreamCipher;
 import com.subgraph.orchid.exceptions.HSAuthenticationException;
 import com.subgraph.orchid.exceptions.TorParsingException;
 import com.subgraph.orchid.hiddenservice.HSDescriptorCookie.CookieType;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -20,8 +22,8 @@ public class HSAuthentication {
     }
 
     public byte[] decryptIntroductionPoints(byte[] content) throws HSAuthenticationException {
-        final ByteBuffer buffer = ByteBuffer.wrap(content);
-        final int firstByte = buffer.get() & 0xFF;
+        ByteBuffer buffer = ByteBuffer.wrap(content);
+        int firstByte = buffer.get() & 0xFF;
         if (firstByte == 1) {
             return decryptIntroductionPointsWithBasicAuth(buffer);
         } else if (firstByte == 2) {
@@ -31,54 +33,55 @@ public class HSAuthentication {
         }
     }
 
-    private BasicAuthEntry createEntry(ByteBuffer bb) {
-        final byte[] id = new byte[BASIC_ID_LENGTH];
-        final byte[] skey = new byte[TorStreamCipher.KEY_LEN];
+    @Contract("_ -> new")
+    private @NotNull BasicAuthEntry createEntry(@NotNull ByteBuffer bb) {
+        byte[] id = new byte[BASIC_ID_LENGTH];
+        byte[] skey = new byte[TorStreamCipher.KEY_LEN];
         bb.get(id);
         bb.get(skey);
         return new BasicAuthEntry(id, skey);
     }
 
-    private byte[] decryptIntroductionPointsWithBasicAuth(ByteBuffer buffer) throws HSAuthenticationException {
-        if (cookie == null || cookie.getType() != CookieType.COOKIE_BASIC) {
+    private byte @NotNull [] decryptIntroductionPointsWithBasicAuth(ByteBuffer buffer) throws HSAuthenticationException {
+        if (cookie == null || cookie.type() != CookieType.COOKIE_BASIC) {
             throw new TorParsingException("Introduction points encrypted with 'basic' authentication and no cookie available to decrypt");
         }
 
-        final List<BasicAuthEntry> entries = readBasicEntries(buffer);
-        final byte[] iv = readAuthIV(buffer);
-        final byte[] id = generateAuthId(iv);
-        final byte[] k = findKeyInAuthEntries(entries, id);
+        List<BasicAuthEntry> entries = readBasicEntries(buffer);
+        byte[] iv = readAuthIV(buffer);
+        byte[] id = generateAuthId(iv);
+        byte[] k = findKeyInAuthEntries(entries, id);
 
         return decryptRemaining(buffer, k, iv);
     }
 
-    private List<BasicAuthEntry> readBasicEntries(ByteBuffer b) {
-        final int blockCount = b.get() & 0xFF;
-        final int entryCount = blockCount * 16;
-        final List<BasicAuthEntry> entries = new ArrayList<BasicAuthEntry>(entryCount);
+    private @NotNull List<BasicAuthEntry> readBasicEntries(@NotNull ByteBuffer b) {
+        int blockCount = b.get() & 0xFF;
+        int entryCount = blockCount * 16;
+        List<BasicAuthEntry> entries = new ArrayList<>(entryCount);
         for (int i = 0; i < entryCount; i++) {
             entries.add(createEntry(b));
         }
         return entries;
     }
 
-    private byte[] readAuthIV(ByteBuffer b) {
-        final byte[] iv = new byte[16];
+    private byte @NotNull [] readAuthIV(@NotNull ByteBuffer b) {
+        byte[] iv = new byte[16];
         b.get(iv);
         return iv;
     }
 
-    private byte[] generateAuthId(byte[] iv) {
-        final TorMessageDigest md = new TorMessageDigest();
-        md.update(cookie.getValue());
+    private byte @NotNull [] generateAuthId(byte[] iv) {
+        TorMessageDigest md = new TorMessageDigest();
+        md.update(cookie.value());
         md.update(iv);
-        final byte[] digest = md.getDigestBytes();
-        final byte[] id = new byte[BASIC_ID_LENGTH];
+        byte[] digest = md.getDigestBytes();
+        byte[] id = new byte[BASIC_ID_LENGTH];
         System.arraycopy(digest, 0, id, 0, BASIC_ID_LENGTH);
         return id;
     }
 
-    private byte[] findKeyInAuthEntries(List<BasicAuthEntry> entries, byte[] id) throws HSAuthenticationException {
+    private byte[] findKeyInAuthEntries(@NotNull List<BasicAuthEntry> entries, byte[] id) throws HSAuthenticationException {
         for (BasicAuthEntry e : entries) {
             if (Arrays.equals(id, e.id)) {
                 return decryptAuthEntry(e);
@@ -87,35 +90,28 @@ public class HSAuthentication {
         throw new HSAuthenticationException("Could not find matching cookie id for basic authentication");
     }
 
-    private byte[] decryptAuthEntry(BasicAuthEntry entry) throws HSAuthenticationException {
-        TorStreamCipher cipher = TorStreamCipher.createFromKeyBytes(cookie.getValue());
+    private byte[] decryptAuthEntry(@NotNull BasicAuthEntry entry) throws HSAuthenticationException {
+        TorStreamCipher cipher = TorStreamCipher.createFromKeyBytes(cookie.value());
         cipher.encrypt(entry.skey);
         return entry.skey;
     }
 
-    private byte[] decryptRemaining(ByteBuffer buffer, byte[] key, byte[] iv) {
+    private byte @NotNull [] decryptRemaining(@NotNull ByteBuffer buffer, byte[] key, byte[] iv) {
         TorStreamCipher streamCipher = TorStreamCipher.createFromKeyBytesWithIV(key, iv);
-        final byte[] remaining = new byte[buffer.remaining()];
+        byte[] remaining = new byte[buffer.remaining()];
         buffer.get(remaining);
         streamCipher.encrypt(remaining);
         return remaining;
     }
 
-    private byte[] decryptIntroductionPointsWithStealthAuth(ByteBuffer buffer) {
-        if (cookie == null || cookie.getType() != CookieType.COOKIE_STEALTH) {
+    private byte @NotNull [] decryptIntroductionPointsWithStealthAuth(ByteBuffer buffer) {
+        if (cookie == null || cookie.type() != CookieType.COOKIE_STEALTH) {
             throw new TorParsingException("Introduction points encrypted with 'stealth' authentication and no cookie available to descrypt");
         }
-        final byte[] iv = readAuthIV(buffer);
-        return decryptRemaining(buffer, cookie.getValue(), iv);
+        byte[] iv = readAuthIV(buffer);
+        return decryptRemaining(buffer, cookie.value(), iv);
     }
 
-    private static class BasicAuthEntry {
-        final byte[] id;
-        final byte[] skey;
-
-        BasicAuthEntry(byte[] id, byte[] skey) {
-            this.id = id;
-            this.skey = skey;
-        }
+    private record BasicAuthEntry(byte[] id, byte[] skey) {
     }
 }

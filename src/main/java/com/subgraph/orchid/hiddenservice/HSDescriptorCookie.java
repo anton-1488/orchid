@@ -1,33 +1,11 @@
 package com.subgraph.orchid.hiddenservice;
 
-public class HSDescriptorCookie {
-
-    private final CookieType type;
-
-    ;
-    private final byte[] value;
-    public HSDescriptorCookie(CookieType type, byte[] value) {
-        this.type = type;
-        this.value = value;
-    }
-
+public record HSDescriptorCookie(CookieType type, byte[] value) {
     public byte getAuthTypeByte() {
-        switch (type) {
-            case COOKIE_BASIC:
-                return 1;
-            case COOKIE_STEALTH:
-                return 2;
-            default:
-                throw new IllegalStateException();
-        }
-    }
-
-    public CookieType getType() {
-        return type;
-    }
-
-    public byte[] getValue() {
-        return value;
+        return switch (type) {
+            case COOKIE_BASIC -> 1;
+            case COOKIE_STEALTH -> 2;
+        };
     }
 
     public enum CookieType {COOKIE_BASIC, COOKIE_STEALTH}

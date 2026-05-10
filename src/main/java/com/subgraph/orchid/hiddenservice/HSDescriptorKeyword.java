@@ -19,7 +19,7 @@ public enum HSDescriptorKeyword {
         this.argumentCount = argumentCount;
     }
 
-    static HSDescriptorKeyword findKeyword(String keyword) {
+    public static HSDescriptorKeyword findKeyword(String keyword) {
         for (HSDescriptorKeyword k : values()) {
             if (k.getKeyword().equals(keyword)) {
                 return k;
@@ -28,11 +28,11 @@ public enum HSDescriptorKeyword {
         return UNKNOWN_KEYWORD;
     }
 
-    String getKeyword() {
+    public String getKeyword() {
         return keyword;
     }
 
-    int getArgumentCount() {
+    public int getArgumentCount() {
         return argumentCount;
     }
 }

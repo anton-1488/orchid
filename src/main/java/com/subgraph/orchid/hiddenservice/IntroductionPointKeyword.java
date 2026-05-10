@@ -18,7 +18,7 @@ public enum IntroductionPointKeyword {
         this.argumentCount = argumentCount;
     }
 
-    static IntroductionPointKeyword findKeyword(String keyword) {
+    public static IntroductionPointKeyword findKeyword(String keyword) {
         for (IntroductionPointKeyword k : values()) {
             if (k.getKeyword().equals(keyword)) {
                 return k;
@@ -27,11 +27,11 @@ public enum IntroductionPointKeyword {
         return UNKNOWN_KEYWORD;
     }
 
-    String getKeyword() {
+    public String getKeyword() {
         return keyword;
     }
 
-    int getArgumentCount() {
+    public int getArgumentCount() {
         return argumentCount;
     }
 }

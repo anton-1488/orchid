@@ -3,9 +3,10 @@ package com.subgraph.orchid.hiddenservice;
 import com.subgraph.orchid.data.HexDigest;
 import com.subgraph.orchid.exceptions.TorParsingException;
 import com.subgraph.orchid.parsing.*;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 
 public class IntroductionPointParser implements DocumentParser<IntroductionPoint> {
-
     private final DocumentFieldParser fieldParser;
 
     private DocumentParsingResultHandler<IntroductionPoint> resultHandler;
@@ -16,6 +17,7 @@ public class IntroductionPointParser implements DocumentParser<IntroductionPoint
         this.fieldParser.setHandler(createParsingHandler());
     }
 
+    @Override
     public boolean parse(DocumentParsingResultHandler<IntroductionPoint> resultHandler) {
         this.resultHandler = resultHandler;
         try {
@@ -27,18 +29,22 @@ public class IntroductionPointParser implements DocumentParser<IntroductionPoint
         }
     }
 
+    @Override
     public DocumentParsingResult<IntroductionPoint> parse() {
-        final BasicDocumentParsingResult<IntroductionPoint> result = new BasicDocumentParsingResult<IntroductionPoint>();
+        BasicDocumentParsingResult<IntroductionPoint> result = new BasicDocumentParsingResult<>();
         parse(result);
         return result;
     }
 
-    private DocumentParsingHandler createParsingHandler() {
+    @Contract(value = " -> new", pure = true)
+    private @NotNull DocumentParsingHandler createParsingHandler() {
         return new DocumentParsingHandler() {
+            @Override
             public void parseKeywordLine() {
                 processKeywordLine();
             }
 
+            @Override
             public void endOfDocument() {
                 validateAndReportIntroductionPoint(currentIntroductionPoint);
             }
@@ -62,51 +68,39 @@ public class IntroductionPointParser implements DocumentParser<IntroductionPoint
         }
     }
 
-
     private void processKeywordLine() {
-        final IntroductionPointKeyword keyword = IntroductionPointKeyword.findKeyword(fieldParser.getCurrentKeyword());
+        IntroductionPointKeyword keyword = IntroductionPointKeyword.findKeyword(fieldParser.getCurrentKeyword());
         if (!keyword.equals(IntroductionPointKeyword.UNKNOWN_KEYWORD)) {
             processKeyword(keyword);
         }
     }
 
-    private void processKeyword(IntroductionPointKeyword keyword) {
+    private void processKeyword(@NotNull IntroductionPointKeyword keyword) {
         switch (keyword) {
             case INTRO_AUTHENTICATION:
                 break;
-
             case INTRODUCTION_POINT:
                 resetIntroductionPoint(fieldParser.parseBase32Digest());
                 break;
-
             case IP_ADDRESS:
                 if (currentIntroductionPoint != null) {
                     currentIntroductionPoint.setAddress(fieldParser.parseAddress());
                 }
                 break;
-
             case ONION_KEY:
                 if (currentIntroductionPoint != null) {
                     currentIntroductionPoint.setOnionKey(fieldParser.parsePublicKey());
                 }
                 break;
-
             case ONION_PORT:
                 if (currentIntroductionPoint != null) {
                     currentIntroductionPoint.setOnionPort(fieldParser.parsePort());
                 }
                 break;
-
             case SERVICE_KEY:
                 if (currentIntroductionPoint != null) {
                     currentIntroductionPoint.setServiceKey(fieldParser.parsePublicKey());
                 }
-                break;
-
-            case SERVICE_AUTHENTICATION:
-                break;
-
-            case UNKNOWN_KEYWORD:
                 break;
         }
     }

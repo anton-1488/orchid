@@ -4,4 +4,4 @@
 
 # Сделать сейчас:
 
-com.subgraph.orhid.hiddenservice
+(all)

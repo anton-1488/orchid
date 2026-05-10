@@ -14,7 +14,6 @@ import com.subgraph.orchid.exceptions.TorException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.concurrent.*;
@@ -153,7 +152,7 @@ public class StreamImpl implements Stream {
     }
 
     @Override
-    public void close() throws IOException {
+    public void close() {
         if (!isClosed.compareAndSet(false, true)) {
             return;
         }

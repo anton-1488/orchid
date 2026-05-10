@@ -2,25 +2,26 @@ package com.subgraph.orchid.hiddenservice;
 
 import com.subgraph.orchid.crypto.TorPublicKey;
 import com.subgraph.orchid.data.HexDigest;
-import com.subgraph.orchid.data.IPv4Address;
+
+import java.net.InetAddress;
 
 public class IntroductionPoint {
+    private final HexDigest identity;
 
-    private HexDigest identity;
-    private IPv4Address address;
+    private InetAddress address;
     private int onionPort;
     private TorPublicKey onionKey;
     private TorPublicKey serviceKey;
 
-    IntroductionPoint(HexDigest identity) {
+    public IntroductionPoint(HexDigest identity) {
         this.identity = identity;
     }
 
-    void setOnionPort(int onionPort) {
+    public void setOnionPort(int onionPort) {
         this.onionPort = onionPort;
     }
 
-    boolean isValidDocument() {
+    public boolean isValidDocument() {
         return identity != null && address != null && onionPort != 0 && onionKey != null && serviceKey != null;
     }
 
@@ -28,11 +29,11 @@ public class IntroductionPoint {
         return identity;
     }
 
-    public IPv4Address getAddress() {
+    public InetAddress getAddress() {
         return address;
     }
 
-    void setAddress(IPv4Address address) {
+    public void setAddress(InetAddress address) {
         this.address = address;
     }
 
@@ -44,7 +45,7 @@ public class IntroductionPoint {
         return onionKey;
     }
 
-    void setOnionKey(TorPublicKey onionKey) {
+    public void setOnionKey(TorPublicKey onionKey) {
         this.onionKey = onionKey;
     }
 
@@ -52,7 +53,7 @@ public class IntroductionPoint {
         return serviceKey;
     }
 
-    void setServiceKey(TorPublicKey serviceKey) {
+    public void setServiceKey(TorPublicKey serviceKey) {
         this.serviceKey = serviceKey;
     }
 }

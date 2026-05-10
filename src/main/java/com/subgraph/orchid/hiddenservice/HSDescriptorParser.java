@@ -2,17 +2,19 @@ package com.subgraph.orchid.hiddenservice;
 
 import com.subgraph.orchid.crypto.TorSignature;
 import com.subgraph.orchid.document.DocumentFieldParserImpl;
-import com.subgraph.orchid.encoders.Base64;
 import com.subgraph.orchid.exceptions.HSAuthenticationException;
 import com.subgraph.orchid.exceptions.TorParsingException;
 import com.subgraph.orchid.parsing.*;
+import org.bouncycastle.util.encoders.Base64;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.ByteBuffer;
-import java.util.logging.Logger;
 
 public class HSDescriptorParser implements DocumentParser<HSDescriptor> {
-    private static final Logger logger = Logger.getLogger(HSDescriptor.class.getName());
-
+    private static final Logger log = LoggerFactory.getLogger(HSDescriptorParser.class);
     private final DocumentFieldParser fieldParser;
     private final HSDescriptor descriptor;
     private final HSAuthentication authentication;
@@ -30,18 +32,21 @@ public class HSDescriptorParser implements DocumentParser<HSDescriptor> {
         this.authentication = new HSAuthentication(cookie);
     }
 
-    private DocumentParsingHandler createParsingHandler() {
+    @Contract(value = " -> new", pure = true)
+    private @NotNull DocumentParsingHandler createParsingHandler() {
         return new DocumentParsingHandler() {
-
+            @Override
             public void parseKeywordLine() {
                 processKeywordLine();
             }
 
+            @Override
             public void endOfDocument() {
             }
         };
     }
 
+    @Override
     public boolean parse(DocumentParsingResultHandler<HSDescriptor> resultHandler) {
         this.resultHandler = resultHandler;
         fieldParser.startSignedEntity();
@@ -54,9 +59,9 @@ public class HSDescriptorParser implements DocumentParser<HSDescriptor> {
         }
     }
 
-
+    @Override
     public DocumentParsingResult<HSDescriptor> parse() {
-        final BasicDocumentParsingResult<HSDescriptor> result = new BasicDocumentParsingResult<HSDescriptor>();
+        final BasicDocumentParsingResult<HSDescriptor> result = new BasicDocumentParsingResult<>();
         parse(result);
         return result;
     }
@@ -68,7 +73,7 @@ public class HSDescriptorParser implements DocumentParser<HSDescriptor> {
         }
     }
 
-    private void processKeyword(HSDescriptorKeyword keyword) {
+    private void processKeyword(@NotNull HSDescriptorKeyword keyword) {
         switch (keyword) {
             case RENDEZVOUS_SERVICE_DESCRIPTOR:
                 descriptor.setDescriptorId(fieldParser.parseBase32Digest());
@@ -78,27 +83,21 @@ public class HSDescriptorParser implements DocumentParser<HSDescriptor> {
                     throw new TorParsingException("Unexpected Descriptor version");
                 }
                 break;
-
             case PERMANENT_KEY:
                 descriptor.setPermanentKey(fieldParser.parsePublicKey());
                 break;
-
             case SECRET_ID_PART:
                 descriptor.setSecretIdPart(fieldParser.parseBase32Digest());
                 break;
-
             case PUBLICATION_TIME:
                 descriptor.setPublicationTime(fieldParser.parseTimestamp());
                 break;
-
             case PROTOCOL_VERSIONS:
                 descriptor.setProtocolVersions(fieldParser.parseIntegerList());
                 break;
-
             case INTRODUCTION_POINTS:
                 processIntroductionPoints();
                 break;
-
             case SIGNATURE:
                 processSignature();
                 break;
@@ -108,28 +107,30 @@ public class HSDescriptorParser implements DocumentParser<HSDescriptor> {
     }
 
     private void processIntroductionPoints() {
-        final DocumentObject ob = fieldParser.parseObject();
-        final ByteBuffer buffer = createIntroductionPointBuffer(ob);
-        final IntroductionPointParser parser = new IntroductionPointParser(new DocumentFieldParserImpl(buffer));
-        parser.parse(new DocumentParsingResultHandler<IntroductionPoint>() {
-
+        DocumentObject ob = fieldParser.parseObject();
+        ByteBuffer buffer = createIntroductionPointBuffer(ob);
+        IntroductionPointParser parser = new IntroductionPointParser(new DocumentFieldParserImpl(buffer));
+        parser.parse(new DocumentParsingResultHandler<>() {
+            @Override
             public void documentParsed(IntroductionPoint document) {
-                logger.fine("adding intro point " + document.getIdentity());
+                log.debug("Adding intro point {}", document.getIdentity());
                 descriptor.addIntroductionPoint(document);
             }
 
+            @Override
             public void documentInvalid(IntroductionPoint document, String message) {
-                logger.info("Invalid introduction point received");
+                log.warn("Invalid introduction point received");
             }
 
+            @Override
             public void parsingError(String message) {
-                logger.info("Error parsing introduction points: " + message);
+                log.error("Error parsing introduction points: {}", message);
             }
         });
     }
 
-    private ByteBuffer createIntroductionPointBuffer(DocumentObject ob) {
-        final byte[] content = Base64.decode(ob.getContent(false));
+    private @NotNull ByteBuffer createIntroductionPointBuffer(@NotNull DocumentObject ob) {
+        byte[] content = Base64.decode(ob.getContent(false));
         if (content[0] == 'i') {
             return ByteBuffer.wrap(content);
         } else {
@@ -144,10 +145,10 @@ public class HSDescriptorParser implements DocumentParser<HSDescriptor> {
 
     private void processSignature() {
         fieldParser.endSignedEntity();
-        final TorSignature signature = fieldParser.parseSignature();
+        TorSignature signature = fieldParser.parseSignature();
         if (!fieldParser.verifySignedEntity(descriptor.getPermanentKey(), signature)) {
             resultHandler.documentInvalid(descriptor, "Signature verification failed");
-            fieldParser.logWarn("Signature failed for descriptor: " + descriptor.getDescriptorId().toBase32());
+            log.warn("Signature failed for descriptor: {}", descriptor.getDescriptorId().toBase32());
             return;
         }
         resultHandler.documentParsed(descriptor);

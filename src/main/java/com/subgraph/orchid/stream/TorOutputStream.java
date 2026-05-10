@@ -5,12 +5,15 @@ import com.subgraph.orchid.cells.enums.RelayCellCommand;
 import com.subgraph.orchid.cells.impls.RelayCellImpl;
 import com.subgraph.orchid.cells.io.CellWriter;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class TorOutputStream extends OutputStream {
+    private static final Logger log = LoggerFactory.getLogger(TorOutputStream.class);
     private final AtomicBoolean isClosed = new AtomicBoolean(false);
     private final StreamImpl stream;
     private RelayCell currentOutputCell;
@@ -89,11 +92,15 @@ public class TorOutputStream extends OutputStream {
     }
 
     @Override
-    public synchronized void close() throws IOException {
+    public synchronized void close() {
         if (isClosed.get()) {
             return;
         }
-        flush();
+        try {
+            flush();
+        } catch (IOException e) {
+            log.error("Error flush data to ouput: ", e);
+        }
         currentOutputCell = null;
         stream.close();
         isClosed.set(true);
